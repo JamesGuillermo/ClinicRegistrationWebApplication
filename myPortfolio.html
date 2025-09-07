@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>James Guillermo Cachero - Portfolio</title>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      line-height: 1.6;
+      background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+      color: #ffffff;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
+      color: #fff;
+      padding: 2rem 0;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="2" fill="rgba(255,255,255,0.1)"/></svg>') repeat;
+      animation: twinkle 3s infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+
+    h1 {
+      font-size: 3rem;
+      margin: 0;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+      animation: slideIn 1s ease-out;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateY(-50px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    header p {
+      font-size: 1.2rem;
+      margin: 0.5rem 0;
+      animation: fadeIn 1.5s ease-out;
+    }
+
+    nav {
+      margin-top: 1rem;
+    }
+
+    nav a {
+      color: #fff;
+      margin: 0 15px;
+      text-decoration: none;
+      display: inline-block;
+      padding: 10px 20px;
+      border-radius: 25px;
+      background: rgba(255, 255, 255, 0.1);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    nav a::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+      transition: left 0.5s;
+    }
+
+    nav a:hover::before {
+      left: 100%;
+    }
+
+    nav a:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: auto;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 15px;
+      margin-top: -20px;
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      backdrop-filter: blur(10px);
+    }
+
+    section {
+      margin-bottom: 40px;
+      opacity: 0;
+      transform: translateY(30px) scale(0.95);
+      animation: animeFadeIn 1s ease forwards;
+      padding: 20px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      color: #1e293b;
+    }
+
+    section:nth-of-type(1) { animation-delay: 0.2s; }
+    section:nth-of-type(2) { animation-delay: 0.4s; }
+    section:nth-of-type(3) { animation-delay: 0.6s; }
+    section:nth-of-type(4) { animation-delay: 0.8s; }
+
+    @keyframes animeFadeIn {
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    h2 {
+      color: #1e40af;
+      border-bottom: 3px solid #3b82f6;
+      padding-bottom: 10px;
+      font-size: 2rem;
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+      position: relative;
+    }
+
+    h2::after {
+      content: '';
+      position: absolute;
+      bottom: -3px;
+      left: 0;
+      width: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #3b82f6, #1e40af);
+      animation: expandWidth 1s ease forwards;
+    }
+
+    @keyframes expandWidth {
+      to { width: 100%; }
+    }
+
+    .project {
+      margin-bottom: 30px;
+      padding: 20px;
+      border-left: 5px solid #3b82f6;
+      background: rgba(59, 130, 246, 0.1);
+      border-radius: 10px;
+      transition: transform 0.3s ease;
+    }
+
+    .project:hover {
+      transform: translateX(10px);
+    }
+
+    .project h2 {
+      margin-top: 0;
+      color: #1e40af;
+    }
+
+    .project a {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: bold;
+      transition: color 0.3s ease;
+    }
+
+    .project a:hover {
+      color: #1e40af;
+      text-decoration: underline;
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px;
+      background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
+      color: #fff;
+      margin-top: 20px;
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1200px) {
+      .container {
+        max-width: 95%;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav a {
+        display: block;
+        margin: 10px auto;
+        width: 200px;
+      }
+      .container {
+        padding: 15px;
+        margin-top: -10px;
+      }
+      h1 {
+        font-size: 2.5rem;
+      }
+      h2 {
+        font-size: 1.8rem;
+      }
+      section {
+        padding: 15px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      h1 {
+        font-size: 2rem;
+      }
+      h2 {
+        font-size: 1.5rem;
+      }
+      header {
+        padding: 1.5rem 0;
+      }
+      nav a {
+        width: 150px;
+        padding: 8px 15px;
+      }
+      .container {
+        padding: 10px;
+      }
+      section {
+        padding: 10px;
+      }
+      footer {
+        padding: 20px;
+      }
+    }
+
+    @media (max-width: 320px) {
+      h1 {
+        font-size: 1.8rem;
+      }
+      h2 {
+        font-size: 1.3rem;
+      }
+      nav a {
+        width: 120px;
+        padding: 6px 10px;
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>James Guillermo Cachero</h1>
+    <p>Aspiring Developer | Python Enthusiast | Tech Explorer</p>
+    <nav>
+      <a href="#about">About</a>
+      <a href="#skills">Skills</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <section id="about">
+      <h2>About Me</h2>
+      <p>
+        I'm a Computer Engineering graduate from the Philippines with hands-on experience in C++, Java, and Python. Currently working as an IT/Encoder while pursuing my passion in software development and automation using Python. I also enjoy exploring tech tools and learning through practice and prompting AI like ChatGPT.
+      </p>
+    </section>
+
+    <section id="skills">
+      <h2>Skills</h2>
+      <ul>
+        <li>Strong learning agility — able to self-teach, adapt, and apply technical skills across different tools and environments</li>
+        <li>Demonstrated ability to learn independently through hands-on projects, problem-solving, and research</li>
+        <li><strong>Languages:</strong> Python, C++, HTML, Google App Script</li>
+        <li><strong>Tools:</strong> Google Sheets (Advanced), Git, GitHub</li>
+        <li><strong>Others:</strong> VS Code, Prompting AI tools, Photoshop, Premiere Pro</li>
+      </ul>
+    </section>
+
+    <section id="projects">
+      <h2>Projects</h2>
+
+      <div class="project">
+        <h2>🏥 Clinic Registration Web Application</h2>
+        <p>
+          <strong>A complete full-stack web application for medical clinic registration and management.</strong> This production-ready system handles employee medical registrations, automates PDF generation, and implements sophisticated business rules for appointment scheduling.
+        </p>
+        
+        <h3>🎯 Key Features & Impact</h3>
+        <ul>
+          <li><strong>Multi-step Registration Wizard:</strong> Intuitive 3-step process with instant navigation and real-time validation</li>
+          <li><strong>Smart Business Logic:</strong> APE availability windows (4AM-10AM), daily limits (50 registrations), duplicate prevention</li>
+          <li><strong>Automated PDF Pipeline:</strong> Generates medical forms automatically with idempotent processing</li>
+          <li><strong>Performance Optimized:</strong> Hash-map caching, background processing, <2 second load times</li>
+          <li><strong>Real Results:</strong> 80% error reduction, 90% faster processing</li>
+        </ul>
+
+        <h3>🛠️ Technical Architecture</h3>
+        <p><strong>Frontend:</strong> HTML5, CSS3, Vanilla JavaScript (3,000+ lines), Firebase Hosting</p>
+        <p><strong>Backend:</strong> Google Apps Script (RESTful APIs), Google Sheets (database), Google Drive (file management)</p>
+        <p><strong>Features:</strong> Responsive design, accessibility compliance, concurrent user support, error handling</p>
+
+        <h3>🚀 Advanced Implementations</h3>
+        <ul>
+          <li><strong>Idempotent Operations:</strong> Prevents data corruption with lock-based concurrency control</li>
+          <li><strong>Rate Limiting:</strong> Smart backoff algorithms for PDF generation to avoid quota limits</li>
+          <li><strong>Caching Strategy:</strong> Multi-level caching for sub-second profile lookups</li>
+          <li><strong>Background Processing:</strong> Instant UI feedback with async server processing</li>
+        </ul>
+
+        <p><strong>🌐 Live Demo:</strong> <a href="https://clinicregistrationform.web.app/" target="_blank">View Live Application</a></p>
+        <p><strong>💻 Source Code:</strong> <a href="https://github.com/JamesGuillermo/clinic-registration-app" target="_blank">View on GitHub</a></p>
+        <p><strong>📋 Documentation:</strong> <a href="https://github.com/JamesGuillermo/clinic-registration-app/blob/main/ENHANCED_PROJECT_DOCUMENTATION.txt" target="_blank">Technical Documentation</a></p>
+      </div>
+
+      <div class="project">
+        <h2>👥 Employee Management Web App</h2>
+        <p>
+          A streamlined employee management system using Google Apps Script that enables efficient search, edit, and save operations for employee records using binary search algorithms for optimal performance.
+        </p>
+        <p><strong>Tech used:</strong> Google Apps Script, HTML/CSS, Google Sheets, Binary Search Algorithm</p>
+        <p><a href="https://script.google.com/macros/s/AKfycbxHTHAnIyFDV7_0pM8ZnxKSnrjuKFXD-9eBpeOxbn-KwtFGypnj38RoijCe8aiIgBrfVg/exec" target="_blank">Try the Web App</a></p>
+        <p><a href="https://github.com/JamesGuillermo/Clinic_EmployeeManagementWebApp" target="_blank">View on GitHub</a></p>
+      </div>
+    
+      <div class="project">
+        <h2>📊 Data Entry Python Program</h2>
+        <p>
+          A professional desktop application built with Python and Tkinter for efficient data entry and record management. Features modern UI design with ttkbootstrap, comprehensive data validation, and robust file handling capabilities.
+        </p>
+        <p><strong>Tech used:</strong> Python, Tkinter, ttkbootstrap, JSON/CSV handling</p>
+        <p><a href="https://github.com/JamesGuillermo/Data_Entry_Python_Program.git" target="_blank">View on GitHub</a></p>
+      </div>
+    </section>
+
+    <section id="contact">
+      <h2>Contact</h2>
+      <p>Email: j12cachero@gmail.com</p>
+      <p>GitHub: <a href="https://github.com/JamesGuillermo" target="_blank">github.com/JamesGuillermo</a></p>
+      <p>LinkedIn: <a href="https://www.linkedin.com/in/james-cachero-45447826b" target="_blank">linkedin.com/in/james-cachero</a></p>
+    </section>
+  </div>
+
+  <footer>
+    <p>© 2025 James Guillermo Cachero. Built with 💻 by Me.</p>
+  </footer>
+
+</body>
+</html>

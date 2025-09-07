@@ -1,0 +1,105 @@
+Project: Clinic Registration Web App (solo, self-taught)
+
+TL;DR
+A lightweight multi-step clinic registration web app built with vanilla HTML/CSS/JavaScript (frontend), Google Apps Script (backend) and Google Sheets as the datastore. Hosted on Firebase Hosting and integrated with Google Apps Script web apps to search profiles, validate transactions, and save registrations. Designed and implemented end-to-end by a solo developer to solve real operational problems (instant navigation, idempotent background processing, APE availability rules and limits).
+
+Why this project matters
+- Solves a real clinic workflow: quick patient/employee registration, duplicate suppression and PDF processing pipeline.
+- Demonstrates full-stack skills: UI/UX, client-side validation, API integration, server-side logic, Google Workspace automation, and deployment.
+- Shows engineering rigor: input validation, idempotency, rate-limit-conscious background processing, time-window business logic, and graceful failure handling.
+
+Key highlights / accomplishments
+- Implemented multi-step registration UX with instant navigation and background submission.
+- Prevented blank transactions through layered validation (frontend + server-side) to ensure data integrity.
+- Implemented APE (Annual Physical Exam) availability rules: allowed between 04:00–10:00 Manila time and capped at 50 registrations/day; handled availability checks and graceful fallbacks when services fail.
+- Built idempotent PDF processing and file-tracking in Google Drive to avoid duplicate PDF generation.
+- Added duplicate/same-day duplicate detection and deduplication strategies using cache and Locks.
+- Deployed frontend to Firebase Hosting and backend as Google Apps Script web apps.
+
+Tech stack
+- Frontend: HTML5, CSS3 (responsive), plain JavaScript (no framework)
+- Backend / Integration: Google Apps Script (multiple script projects: `getProfileFunction.js`, `transactionScriptCode.js`)
+- Datastore: Google Sheets (multiple sheets; primary sheet `ForRegistration`)
+- Hosting: Firebase Hosting (static frontend)
+- Dev tools: Git (repo), local static server for testing
+
+Core files (what to look at)
+- `public/index.html` — frontend app (multi-step form, validation, APE checks, instant navigation, duplicate warnings, background processing)
+- `getProfileFunction.js` — Apps Script: profile search by ID/name; hash-map cache for fast lookups; profile create/update handlers
+- `transactionScriptCode.js` — Apps Script: transaction processing, APE availability-check, idempotency, PDF processing helpers and background processors
+- `PROJECT_DOCUMENTATION.txt` — this file
+
+High-level architecture / flow
+1. User opens `index.html` (hosted on Firebase). The app loads transaction choices and form controls.
+2. Page 1: user selects a transaction (required). APE checkbox is controlled by availability rules; UI shows a warning with remaining slots/time.
+3. Page 2: user searches for profile by ID or name (calls `getProfileFunction` web app). If found, profile will prefill; otherwise user creates a new profile.
+4. On Save: the client validates Page 1 and Page 2, then navigates instantly to completion (Page 3) and starts background save.
+5. Background processing: `transactionScriptCode` receives the transaction save request, validates the transaction type on server-side, enforces APE rules, performs duplicate checks, and schedules PDF generation via idempotent routines.
+
+Business rules implemented
+- Transactions cannot be empty (client + server validation).
+- APE window: allowed from 04:00 to 10:00 Manila time; blocked outside window with friendly message and time-until next window shown.
+- Daily APE cap: 50 registrations per day; counter resets at 04:00 each day.
+- Duplicate/same-day detection: checks existing rows for identical user/transaction on the same day.
+- Idempotency: built using an idempotency key, cache, and lock guards; PDF generation appends generated file metadata to prevent re-creation.
+
+How to run locally (quick)
+1. Serve the `public` folder locally: open terminal and run (PowerShell syntax):
+   cd "path\to\repo\public"; python -m http.server 8080
+2. Open http://localhost:8080 in a browser to test the UI. Note: Apps Script endpoints are live services; the frontend calls those deployed script URLs.
+
+Important endpoints (examples)
+- Profile service (GET):
+  https://script.google.com/macros/s/<GET_PROFILE_ID>/exec?action=getProfile&id=<ID>&companyName=<Company>
+- APE availability (GET):
+  https://script.google.com/macros/s/<TX_SCRIPT_ID>/exec?action=checkAPEAvailability
+- Transaction save (POST JSON):
+  https://script.google.com/macros/s/<TX_SCRIPT_ID>/exec  (POST body JSON or form-encoded depending on endpoint handling)
+
+Testing and verification
+- Manual tests performed: ID lookup (example ID `6083568`), APE availability at runtime, duplicate detection, and transaction saving flow simulation.
+- Edge cases covered: blank transactions, invalid ID formats, APE server failures (frontend assumes availability fallback), services returning errors, and same-day duplicates.
+
+Security & production considerations
+- Apps Script web apps must be deployed with proper access controls. Review who can invoke (anyone, anyone within domain, or only you).
+- Avoid embedding service account secrets in client code. The current design uses Sheets + Apps Script; if migrating, use a proper backend with authentication (OAuth/service account) and CORS handling.
+- Validate on server-side always (done): never trust client-side-only validation.
+
+What I would highlight for employers / interviewers
+- Problem framing: identified two critical bugs (blank transactions allowed & APE availability being blocked) and implemented robust fixes across frontend and backend.
+- Ownership: end-to-end ownership — UI, backend scripts, deployment, testing, and fixes.
+- Engineering trade-offs: simple stack (Sheets + Apps Script) chosen for quick integration with Google Workspace; applied defensive coding to mitigate quota and concurrency risks.
+- Scale direction: designed for moderate throughput and safe background processing. For larger scale, propose migrating to a small backend (Node/Express) + database and use Cloud Functions or App Engine for background workers.
+
+Next steps / improvements (low-risk prioritized)
+- Add automated tests (unit tests for JS validation functions; integration tests for Apps Script endpoints using small test harness).
+- Add CI to catch regressions (lint, basic smoke-tests against a test instance of Apps Script).
+- Move sensitive operations into a secured backend service with token-based auth.
+- Add analytics/metrics (counts, error rates) and an admin dashboard to monitor daily APE counts and PDF processing queue.
+
+Metrics & impact (examples you can present)
+- Reduced manual registration time by X% (qualitative — show demo or measured time savings)
+- Prevented blank-transaction registrations and duplicate PDF generations (explain before/after scenario)
+
+How to present this on GitHub / LinkedIn / Portfolio
+- GitHub: add this `PROJECT_DOCUMENTATION.txt` and a short `README.md` in repository root. Include screenshots and a short demo GIF showing the multi-step flow.
+- LinkedIn: short summary of problem solved + 3 bullet technical stack items + link to repo and demo site.
+- Portfolio: Add a case study page: problem → constraints → solution → screenshots → lessons learned.
+
+Contacts & attribution
+- Solo project by: (your name)
+- Email: (your professional email)
+
+Checklist (your request vs status)
+- [x] Create a documentation `.txt` file describing the project and how to present it (file: `PROJECT_DOCUMENTATION.txt`) — Done
+- [x] Include tech stack, features, architecture, and deployment notes — Done
+- [x] Include testing notes, next steps, and employer-facing highlights — Done
+
+If you want next:
+- I can create a `README.md` formatted for GitHub (markdown) and a short demo screenshot placeholder.
+- I can craft a LinkedIn-ready one-paragraph summary and a short CV bullet list tailored for roles like "Junior Full-Stack Developer" or "Frontend Engineer".
+
+---
+Generated on: 2025-09-06
+Project location: `public/index.html`, `getProfileFunction.js`, `transactionScriptCode.js` (see repository)
+

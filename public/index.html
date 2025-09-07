@@ -1,0 +1,2632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Registration</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root {
+            --primary: #68DB35; /* green */
+            --accent:  #EE6602; /* orange */
+            --bg:      #f6fff3;
+            --card:    #ffffff;
+            --text:    #1f2a1f;
+            --muted:   #6b6b6b;
+            --border:  #dfe7da;
+            --focus:   rgba(238,102,2,0.35);
+        }
+        * { box-sizing: border-box; }
+        html, body { height: 100%; }
+        body, html {
+            margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; color: var(--text);
+            background:
+              radial-gradient(1000px 500px at -10% -10%, rgba(104,219,53,0.15), transparent 60%),
+              radial-gradient(800px 400px at 110% 10%, rgba(238,102,2,0.12), transparent 60%),
+              var(--bg);
+        }
+        .app-header {
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            color: #fff; padding: 1rem 1.25rem; box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        }
+        .app-header h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.3px; }
+
+        .container { max-width: 860px; margin: 0 auto; padding: 1rem; }
+
+        .progress {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin: 1rem auto 0.5rem; padding: 0 0.25rem;
+        }
+        .progress .step {
+            position: relative; text-align: center; font-size: 0.9rem; color: var(--muted);
+            padding: 0.5rem 0.75rem; border-radius: 999px; border: 1px solid var(--border); background: #fff;
+        }
+        .progress .step.is-active {
+            color: #fff; background: linear-gradient(90deg, var(--primary), var(--accent)); border-color: transparent;
+            font-weight: 600; box-shadow: 0 6px 18px rgba(238,102,2,0.18);
+        }
+
+        main { display: flex; justify-content: center; padding: 1rem; min-height: calc(100vh - 120px); }
+
+        .box {
+            background-color: var(--card); border: 1px solid var(--border); padding: 1.25rem 1.25rem 1.5rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.06); width: 100%; max-width: 660px;
+            border-radius: 14px; margin: 1rem auto;
+            transition: box-shadow 120ms ease;
+        }
+        .box:hover { box-shadow: 0 14px 36px rgba(0,0,0,0.08); }
+
+        p { text-align: center; margin: 0.25rem 0 0.75rem; }
+        label {
+            display: block; margin-top: 1.2rem; font-weight: 700; text-align: left; font-size: 1.1rem;
+            color: var(--text); background: linear-gradient(135deg, rgba(104,219,53,0.08), rgba(238,102,2,0.05));
+            padding: 0.75rem 1rem; border-radius: 8px; border-left: 4px solid var(--primary);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04); margin-bottom: 0.5rem;
+            transition: all 0.2s ease; position: relative;
+        }
+        label:hover {
+            background: linear-gradient(135deg, rgba(104,219,53,0.12), rgba(238,102,2,0.08));
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transform: translateY(-1px);
+        }
+        label .required-asterisk {
+            color: var(--accent); font-size: 1.2rem; font-weight: 800;
+            text-shadow: 0 1px 2px rgba(238,102,2,0.3);
+        }
+        label .subtitle {
+            display: block; font-size: 0.95rem; color: var(--muted); 
+            font-weight: 500; margin-top: 0.2rem; font-style: italic;
+        }
+        input, select, button {
+            width: 100%; padding: 0.7rem 0.8rem; margin-top: 0.4rem; margin-bottom: 0.85rem; font-size: 1rem;
+            border-radius: 10px;
+        }
+        input, select {
+            border: 1px solid var(--border); background: #fff; color: var(--text);
+            outline: none; transition: border-color 120ms ease, box-shadow 120ms ease;
+        }
+        input:focus, select:focus {
+            border-color: var(--accent); box-shadow: 0 0 0 4px var(--focus);
+        }
+        ::placeholder { color: #9aa59a; }
+
+        button { background: linear-gradient(90deg, var(--accent), #ff7f2a); color: white; border: none; cursor: pointer; font-weight: 700; letter-spacing: 0.2px; }
+        button:hover { filter: brightness(0.98); }
+        button:active { transform: translateY(1px); }
+        button[disabled] { opacity: 0.6; cursor: not-allowed; }
+        .btn-secondary { background: transparent; color: var(--accent); border: 2px solid var(--accent); }
+        .btn-secondary:hover { background: rgba(238,102,2,0.08); }
+
+        .hidden { display: none; }
+
+        .checkbox-group {
+            display: grid; grid-template-columns: 1fr; gap: 0.75rem; margin: 1rem 0; width: 100%;
+        }
+        @media (min-width: 520px) {
+            .checkbox-group { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        .checkbox-group.single-column {
+            grid-template-columns: 1fr !important;
+            max-width: 400px;
+            margin: 1rem auto;
+        }
+        .checkbox-group label {
+            display: flex; align-items: center; gap: 0.6rem; font-size: 1rem; font-weight: 600; cursor: pointer; margin: 0; text-align: left;
+            background: #fff; border: 1px solid var(--border); padding: 0.65rem 0.75rem; border-radius: 10px;
+            /* Override the main label styles for checkbox groups */
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02) !important;
+            border-left: 1px solid var(--border) !important;
+            margin-top: 0 !important; margin-bottom: 0 !important;
+        }
+        .checkbox-group label:hover {
+            background: rgba(104,219,53,0.04) !important;
+            border-color: var(--primary) !important;
+            transform: none !important;
+        }
+        .checkbox-group input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin: 0; cursor: pointer; accent-color: var(--accent); }
+        #symptomsCheckboxes.hidden label { display: none; }
+
+        .hint { color: var(--muted); font-size: 0.9rem; margin-top: -0.35rem; margin-bottom: 0.75rem; }
+        
+        /* Validation styles */
+        .field-error {
+            border-color: #ff4757 !important;
+            background-color: rgba(255, 71, 87, 0.05) !important;
+            animation: pulse-error 2s infinite;
+        }
+        .field-error:focus {
+            border-color: #ff4757 !important;
+            box-shadow: 0 0 0 4px rgba(255, 71, 87, 0.25) !important;
+        }
+        
+        @keyframes pulse-error {
+            0% { 
+                border-color: #ff4757;
+                box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.4);
+            }
+            50% { 
+                border-color: #ff6b7d;
+                box-shadow: 0 0 0 4px rgba(255, 71, 87, 0.15);
+            }
+            100% { 
+                border-color: #ff4757;
+                box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.4);
+            }
+        }
+        
+        .error-message {
+            color: #ff4757;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-top: -0.5rem;
+            margin-bottom: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            background-color: rgba(255, 71, 87, 0.08);
+            border-radius: 6px;
+            border-left: 3px solid #ff4757;
+            display: none;
+        }
+        
+        .ape-warning {
+            color: #e55100;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin: 0.5rem 0 0.75rem;
+            padding: 0.75rem 1rem;
+            background: linear-gradient(135deg, rgba(255, 152, 0, 0.1), rgba(245, 124, 0, 0.05));
+            border-radius: 8px;
+            border-left: 4px solid #ff9800;
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        
+        .ape-warning.show {
+            display: block;
+        }
+        
+        .ape-warning .warning-title {
+            font-weight: 700;
+            color: #d84315;
+            margin-bottom: 0.4rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .ape-warning .warning-title::before {
+            content: "⚠️";
+            font-size: 1.1rem;
+        }
+        
+        .ape-info {
+            font-size: 0.85rem;
+            color: #bf360c;
+            margin-top: 0.4rem;
+            line-height: 1.4;
+        }
+        
+        .ape-counter {
+            font-weight: 700;
+            color: #e65100;
+            background: rgba(255, 152, 0, 0.15);
+            padding: 0.3rem 0.6rem;
+            border-radius: 6px;
+            margin-top: 0.5rem;
+            display: inline-block;
+        }
+        
+        .checkbox-group.field-error {
+            border: 2px solid #ff4757;
+            border-radius: 12px;
+            padding: 0.5rem;
+            animation: pulse-error 2s infinite;
+            background-color: rgba(255, 71, 87, 0.03);
+        }
+        
+        .birthdate-container {
+            position: relative;
+        }
+        
+        .birthdate-toggle {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 6px 8px;
+            color: var(--accent);
+            font-size: 1.1rem;
+            z-index: 2;
+            border-radius: 4px;
+            transition: background-color 0.2s ease;
+            margin: 0;
+            height: auto;
+            width: auto;
+        }
+        
+        .birthdate-toggle:hover {
+            color: var(--primary);
+            background-color: rgba(238, 102, 2, 0.1);
+        }
+        
+        .birthdate-container input {
+            padding-right: 45px !important; /* Make room for the toggle button */
+        }
+        
+        /* Summary box styling */
+        .summary-box {
+            background-color: rgba(104, 219, 53, 0.05);
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+        }
+        
+        .summary-box h3 {
+            color: var(--primary);
+            margin: 0 0 1rem 0;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(104, 219, 53, 0.2);
+        }
+        
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+        
+        .summary-label {
+            font-weight: 600;
+            color: var(--text);
+            flex: 0 0 40%;
+        }
+        
+        .summary-value {
+            color: var(--muted);
+            flex: 1;
+            text-align: right;
+            word-break: break-word;
+        }
+        
+        /* Footer styling */
+        .app-footer { text-align: center; color: var(--muted); font-size: 0.95rem; padding: 0.75rem 0; margin-top: 0.5rem; }
+
+        /* Processing notification styles */
+        .processing-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+            max-width: 350px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transform: translateX(400px);
+            transition: transform 0.3s ease-in-out;
+        }
+        
+        .processing-notification.show {
+            transform: translateX(0);
+        }
+        
+        .processing-notification.info {
+            background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+            border: 1px solid #2196f3;
+            color: #1565c0;
+        }
+        
+        .processing-notification.success {
+            background: linear-gradient(135deg, #e8f5e8, #c8e6c9);
+            border: 1px solid #4caf50;
+            color: #2e7d32;
+        }
+        
+        .processing-notification.error {
+            background: linear-gradient(135deg, #ffebee, #ffcdd2);
+            border: 1px solid #f44336;
+            color: #c62828;
+        }
+        
+        .processing-notification .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top: 2px solid currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .processing-notification .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: currentColor;
+            opacity: 0.7;
+            margin: 0;
+            padding: 0;
+            width: auto;
+            height: auto;
+        }
+        
+        .processing-notification .close-btn:hover {
+            opacity: 1;
+        }
+
+        /* Duplicate warning styling */
+        .duplicate-warning {
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+            border: 2px solid #e67e22;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            color: #d68910;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(230, 126, 34, 0.15);
+        }
+
+        .pulsate-error {
+            animation: pulsateError 2s ease-in-out infinite;
+        }
+
+        @keyframes pulsateError {
+            0% { 
+                transform: scale(1);
+                box-shadow: 0 4px 12px rgba(230, 126, 34, 0.15);
+            }
+            50% { 
+                transform: scale(1.02);
+                box-shadow: 0 6px 20px rgba(230, 126, 34, 0.25);
+            }
+            100% { 
+                transform: scale(1);
+                box-shadow: 0 4px 12px rgba(230, 126, 34, 0.15);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header class="app-header">
+    <div class="container">
+        <h1>Clinic Registration</h1>
+    </div>
+</header>
+
+<div class="container">
+    <nav class="progress" aria-label="Progress">
+        <div class="step is-active" id="step1" aria-current="step">Step 1 · Registration</div>
+        <div class="step" id="step2">Step 2 · Employee Details</div>
+        <div class="step" id="step3">Step 3 · Done</div>
+    </nav>
+</div>
+
+<main>
+    <!-- Page 1: Initial Registration & ID Check -->
+    <div id="page1_idCheck" class="box">
+        <p><strong>Step 1 of 3</strong></p>
+        <p><strong>Registration</strong></p>
+
+        <label>Select Transaction <span class="required-asterisk">*</span>
+            <span class="subtitle">Pumili ng Transaction:</span>
+        </label>
+        <div id="employeeTransaction" class="checkbox-group single-column">
+            <label>
+                <input type="checkbox" value="Annual Physical Exam">
+                <span>Annual Physical Exam / APE</span>
+            </label>
+            <label>
+                <input type="checkbox" value="Consultation">
+                <span>Consultation / Check Up</span>
+            </label>
+            <label>
+                <input type="checkbox" value="Pre-employment">
+                <span>Pre-employment / Medical Exam</span>
+            </label>
+            <label>
+                <input type="checkbox" value="Follow-up Consultation">
+                <span>Follow-up Consultation</span>
+            </label>
+            <label>
+                <input type="checkbox" value="Fit to Work">
+                <span>Fit to Work / Medical Clearance</span>
+            </label>
+
+            <label>
+                <input type="checkbox" value="Follow Up Annual Physical Exam">
+                <span>Follow Up Annual Physical Exam / APE</span>
+            </label>
+
+            <label>
+                <input type="checkbox" value="Follow-up-Pre-employment">
+                <span>Follow-up Pre-employment / Medical Exam</span>
+            </label>
+            <label>
+                <input type="checkbox" value="Fit to play">
+                <span>Fit to play</span>
+            </label>
+            <label>
+                <input type="checkbox" value="Out of the country/travel clearance">
+                <span>Out of the country/ Travel Clearance</span>
+            </label>
+        </div>
+        <div id="error-employeeTransaction" class="error-message">Please select a transaction type</div>
+        
+        <!-- APE Registration Warning -->
+        <div id="ape-warning" class="ape-warning">
+            <div class="warning-title">APE Registration Limited</div>
+            <div id="ape-warning-message">Checking availability...</div>
+            <div class="ape-info">
+                <div>📅 <strong>Daily Limit:</strong> 50 registrations per day</div>
+                <div>🕘 <strong>Time Window:</strong> Available from 4:00 AM to 10:00 AM Manila time only</div>
+                <div id="ape-counter" class="ape-counter">Loading...</div>
+            </div>
+        </div>
+
+        <label id="AgencyDirectOJT" class="hidden">Hiring Status, Direct? Agency? OJT? <span class="required-asterisk">*</span></label>
+        <select id="agencyDirectOJT" class="hidden">
+            <option value="">-- Please Select --</option>
+            <option value="Agency">Agency</option>
+            <option value="Direct">Direct</option>
+            <option value="OJT">OJT</option>
+        </select>
+        <div id="error-agencyDirectOJT" class="error-message">Please select your hiring status</div>
+
+        <label id="preEmpHR">Please select HR Recruiter <span class="required-asterisk">*</span></label>
+        <select id="hrRecruiterSelect">
+            <option value="">-- Please Select --</option>
+            <option value="HR1">HR Recruiter 1</option>
+            <option value="HR2">HR Recruiter 2</option>
+            <option value="HR3">HR Recruiter 3</option>
+            <option value="other">Other (Specify Below)</option>
+            <!-- Add all other HR recruiters here -->
+        </select>
+        <div id="error-hrRecruiterSelect" class="error-message">Please select an HR recruiter</div>
+        <input type="text" id="otherHRRecruiter" placeholder="Specify Other HR Recruiter" class="hidden">
+        <div id="error-otherHRRecruiter" class="error-message">Please specify the HR recruiter name</div>
+
+        <label id="symptomsLabel" for="symptoms" class="hidden">Have you experienced those symptoms in the past few days? <span class="required-asterisk">*</span>
+            <span class="subtitle">Nagkaroon ka ba ng mga symptomas na yan nitong mga nakalipas na araw?</span>
+        </label>
+        <div id="symptomsCheckboxes" class="checkbox-group single-column hidden">
+            <label>
+                <input type="checkbox" id="symptom1" name="symptoms" value="Fever">
+                <span>Fever / Lagnat</span>
+            </label>
+            <label>
+                <input type="checkbox" id="symptom2" name="symptoms" value="Cough">
+                <span>Cough / Ubo</span>
+            </label>
+            <label>
+                <input type="checkbox" id="symptom3" name="symptoms" value="Headache">
+                <span>Flu / Trangkaso</span>
+            </label>
+            <label>
+                <input type="checkbox" id="symptom4" name="symptoms" value="Sore Throat">
+                <span>Sore throat / Kumakating Lalamunan</span>
+            </label>
+            <label>
+                <input type="checkbox" id="symptom5" name="symptoms" value="Colds">
+                <span>Colds / Sipon</span>
+            </label>
+            <label>
+                <input type="checkbox" id="symptom6" name="symptoms" value="None">
+                <span>None / Wala</span>
+            </label> 
+        </div>
+        <div id="error-symptomsCheckboxes" class="error-message">Please select at least one symptom option</div>
+        
+        <!-- Antigen status: hidden by default; shown when any symptom except 'None' is checked -->
+        <div id="antigenStatusSection" class="hidden">
+            <label for="antigenStatus">Have you taken an antigen or swab test when you started having these symptoms? <span class="required-asterisk">*</span>
+                <span class="subtitle">Na antigen o swab test ka na ba nung nagkaroon ka ng ganitong symptomas?</span>
+            </label>
+            <select id="antigenStatus">
+                <option value="">-- Select --</option>
+                <option value="No">Not yet / Hindi pa</option>
+                <option value="Yes">Yes / Oo</option>
+            </select>
+            <div id="error-antigenStatus" class="error-message">Please select your antigen test status</div>
+        </div>
+
+    <!-- removed duplicate antigenStatus block; use #antigenStatusSection above -->
+        
+        
+        <label>Do you have an Employee ID number? <span class="required-asterisk">*</span>
+            <span class="subtitle">Meron ka na bang Employee ID number?</span>
+        </label>
+        <div id="hasIdCheckboxGroup" class="checkbox-group">
+            <label>
+                <input type="checkbox" id="hasIdCheckbox" onchange="handleIdChoice(this)">
+                <span>Yes, I have an ID number<br> Meron </span>
+            </label>
+            <label>
+                <input type="checkbox" id="noIdCheckbox" onchange="handleIdChoice(this)">
+                <span>No, I don't have an ID number<br> Wala</span>
+            </label>
+        </div>
+        <div id="error-hasIdCheckboxGroup" class="error-message">Please select whether you have an ID number or not</div>
+        
+        <!-- This entire div is shown/hidden based on the "Yes" checkbox -->
+        <div id="idInputSection" class="hidden">
+            <label for="companySelect">Company: <span class="required-asterisk">*</span></label>
+            <select id="companySelect">
+                    <option value="">-- Please Select --</option>
+                    <option value="Company1">Company1</option>
+                    <option value="Company2">Company2</option>
+                    <option value="Company3">Company3</option>
+                    <option value="Company4">Company4</option>
+                    <option value="Company5">Company5</option>
+                    <option value="Company6">Company6</option>
+                    <option value="Company7">Company7</option>
+                    <option value="Company8">Company8</option>
+                    <option value="Company9">Company9</option>
+                    <option value="Company10">Company10</option>
+                    <option value="Company11">Company11</option>
+                    <option value="Local Hire">Local Hire</option>
+                    <option value ="Third Party">Third Party</option>
+                    <!-- Add all other companies here -->
+                    <option value="Other">Other (Specify Below)</option>
+            </select>
+            <div id="error-companySelect" class="error-message">Please select your company</div>
+            
+            <input type="text" id="companyNameManualInput" placeholder="Enter Company Name" class="hidden">
+            <div id="error-companyNameManualInput" class="error-message">Please enter your company name</div>
+
+            <label id="idNumberLabel" for="idNumber">ID Number: <span class="required-asterisk">*</span></label>
+            <input type="text" id="idNumber" placeholder="Enter your ID Number, Full format">
+            <div id="error-idNumber" class="error-message">Please enter a valid ID number in the correct format for your company</div>
+        </div>
+
+        <div id="searchByName" class="hidden">         
+            <label for="searchLastName">Last Name <span class="required-asterisk">*</span>
+                <span class="subtitle">Apilyedo:</span>
+            </label>
+            <input type="text" id="searchLastName" name="lastName" />
+            <div id="error-searchLastName" class="error-message">Please enter your last name</div>
+
+            <label for="searchFirstName">First Name <span class="required-asterisk">*</span>
+                <span class="subtitle">Pangalan:</span>
+            </label>
+            <input type="text" id="searchFirstName" name="firstName" />
+            <div id="error-searchFirstName" class="error-message">Please enter your first name</div>
+
+            <label for="searchMiddleName">Middle Name
+                <span class="subtitle">Gitngang Apilyedo:</span>
+            </label>
+            <input type="text" id="searchMiddleName" name="middleName" />
+        </div>
+        
+        <!-- This button's text and action will be controlled by JavaScript -->
+        <button id="page1_nextButton" class="hidden" onclick="proceedToNextStep()">Next</button>
+        
+        <div class="hint" style="margin-top: 1rem; text-align: center; font-size: 0.9rem;">
+            <strong>Note:</strong> Fields marked with * are required. Please fill all required fields before proceeding.
+        </div>
+    </div>
+    
+    <!-- Page 2: Employee Details Form -->
+    <div id="page2_employeeData" class="box hidden">
+        <p><strong>Step 2 of 3</strong></p>
+        <p>Employee Details</p>
+    <button class="btn-secondary" onclick="goBackToPage('page1_idCheck', 'page2_employeeData')">Go Back</button>
+
+        <div id="employeeDetails">
+                <label>Last Name <span class="required-asterisk">*</span>
+                    <span class="subtitle">Apilyedo:</span>
+                </label>
+                <input type="text" id="lastNameInput" placeholder="Enter Last Name">
+                <div id="error-lastNameInput" class="error-message">Please enter your last name</div>
+                
+                <label>First Name <span class="required-asterisk">*</span>
+                    <span class="subtitle">Pangalan:</span>
+                </label>
+                <input type="text" id="firstNameInput" placeholder="Enter First Name"> 
+                <div id="error-firstNameInput" class="error-message">Please enter your first name</div>
+                
+                <label>Middle Name
+                    <span class="subtitle">Gitnang Apilyedo</span>
+                </label>
+                <input type="text" id="middleNameInput" placeholder="Enter Middle Name">
+                
+                <label>Suffix
+                    <span class="subtitle">If applicable</span>
+                </label>
+                <input type="text" id="suffixInput" placeholder="Jr., Sr., III, etc.">
+                
+                <label>Birthdate <span class="required-asterisk">*</span>
+                    <span class="subtitle">Araw ng kapanganakan</span>
+                </label>
+                <div class="birthdate-container">
+                    <input type="text" id="birthdateInput" placeholder="MM/DD/YYYY or click calendar" 
+                           pattern="^(0[1-9]|1[0-2])/(0[1-9]|[12][0-9]|3[01])/([0-9]{4})$"
+                           title="Enter date as MM/DD/YYYY">
+                    <button type="button" class="birthdate-toggle" onclick="toggleBirthdateMode()" title="Toggle between typing and calendar">📅</button>
+                </div>
+                <div id="error-birthdateInput" class="error-message">Please enter a valid birthdate (MM/DD/YYYY)</div>
+                
+                <label>Gender <span class="required-asterisk">*</span>
+                    <span class="subtitle">Kasarian</span>
+                </label>
+                <select id="genderInput">
+                    <option value="">Select Gender</option>
+                    <option value="Male">Male / Lalaki</option>
+                    <option value="Female">Female / Babae</option>
+                </select>
+                <div id="error-genderInput" class="error-message">Please select your gender</div>
+                
+                <label>Contact Number</label>
+                <input type="text" id="contactNumberInput" placeholder="Enter Contact Number">
+                <label>Email Address</label>
+                <input type="email" id="emailInput" placeholder="If you have one">
+                <label>Civil Status</label>
+                <select id="civilStatusInput">
+                    <option value="">Select Civil Status</option>
+                    <option value="Single">Single</option>
+                    <option value="Married">Married</option>
+                    <option value="Widowed">Widowed</option>
+                    <option value="Separated">Separated</option>
+                    <option value="Divorced">Divorced</option>
+                    <option value="Annulled">Annulled</option>
+                    <option value="Domestic Partnership">Domestic Partnership</option>
+                    <option value="Other">Other</option>
+                </select>
+                <label>Company Department
+                    <span class="subtitle">If you know it</span>
+                </label>
+                <input type="text" id="departmentInput" placeholder="If you know it">
+             <!-- ... other input fields ... -->
+        </div>
+
+        <!-- This button now ONLY calls saveAndProceed -->
+        <button onclick="saveAndProceed()">Save and Proceed</button>
+        
+        <div class="hint" style="margin-top: 1rem; text-align: center; font-size: 0.9rem;">
+            <strong>Note:</strong> Fields marked with * are required. Your birthdate can be typed as MM/DD/YYYY or selected using the calendar button 📅.
+        </div>
+    </div>
+
+    <!-- Page 3: Transaction Details -->
+    <div id="page3_transaction" class="box hidden">
+        <p><strong>Step 3 of 3</strong></p>
+        <p><strong>Registration Complete</strong></p>
+        <button class="btn-secondary" onclick="goBackToPage('page2_employeeData', 'page3_transaction')">Go Back</button>
+        
+        <!-- Summary Box -->
+        <div class="summary-box">
+            <h3>📋 Registration Summary / Buod ng Rehistrasyon</h3>
+            <div id="summaryContent">
+                <!-- Summary content will be populated by JavaScript -->
+            </div>
+        </div>
+        
+        <label style="font-size: 24px; font-weight: bold;">Thank you very much for answering, you can now go to the "Waiting Area" and wait for your name to be called.<br><br>Maraming salamat sa pagsagot, pwede ka nang pumunta sa "Waiting Area" at hintaying matawag ang iyong pangalan.</label>
+        
+        <!-- Processing status indicator -->
+        <div id="processingStatus" class="summary-box" style="margin-top: 2rem; display: none;">
+            <h3>📝 Processing Status / Katayuan ng Pagproseso</h3>
+            <div id="processingMessage" style="padding: 1rem; text-align: center; font-size: 1.1rem;">
+                <div class="spinner" style="display: inline-block; margin-right: 0.75rem;"></div>
+                Processing your registration...
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer class="app-footer">
+    <div class="container">
+        <p>© 2025 James Cachero. Built with 💻 by Me.</p>
+    </div>
+</footer>
+
+<script>
+    // --- SCRIPT CONFIGURATION ---
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzy4s3-LEiikggmkC8vS_2mpgKIuZlDkG8lUTGJAvX0a2gfTkp2vE2unS6B-2XFylkb/exec";
+    // Transaction script URL
+    const TRANSACTION_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxARcDy-19FrucRsVz9jQ9YrDzBRoX4qDWPTnZZ7UZOncbx_3kLIAeYu3X_kkoclS7a/exec"
+    
+    // --- GLOBAL STATE VARIABLES ---
+    let isExistingProfile = false;
+    let originalProfileData = null;
+    let birthdateIsDateType = false;
+
+    // Helper function to get selected transaction value (single selection)
+    function getSelectedTransaction() {
+        const checkboxes = document.querySelectorAll('#employeeTransaction input[type="checkbox"]');
+        const selectedCheckbox = Array.from(checkboxes).find(cb => cb.checked);
+        return selectedCheckbox ? selectedCheckbox.value : '';
+    }
+    
+    // --- APE AVAILABILITY FUNCTIONS ---
+    async function checkAPEAvailability() {
+        try {
+            // Use POST method to avoid CORS preflight for simple requests
+            const params = new URLSearchParams();
+            params.append('action', 'checkAPEAvailability');
+            
+            const response = await fetch(TRANSACTION_SCRIPT_URL, {
+                method: 'POST',
+                body: params
+            });
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            return await response.json();
+        } catch (error) {
+            console.error('Error checking APE availability:', error);
+            // Return a default response that allows APE registration when service is down
+            return { 
+                result: 'success', 
+                available: true, 
+                message: 'APE registration is available (service check failed)' 
+            };
+        }
+    }
+    
+    function showAPEWarning(availabilityData) {
+        const apeWarning = document.getElementById('ape-warning');
+        const apeWarningMessage = document.getElementById('ape-warning-message');
+        const apeCounter = document.getElementById('ape-counter');
+        
+        if (!availabilityData.available) {
+            // APE registration is blocked
+            apeWarning.classList.add('show');
+            apeWarningMessage.textContent = availabilityData.message || 'APE registration is currently not available.';
+            
+            if (availabilityData.reason === 'time_restriction') {
+                apeCounter.textContent = `⏰ Registration window: 4:00 AM to 10:00 AM Manila time. Time remaining: ${availabilityData.timeRemaining || 'N/A'}`;
+            } else if (availabilityData.reason === 'daily_limit_reached') {
+                apeCounter.textContent = `📊 Daily limit reached: ${availabilityData.currentCount}/${availabilityData.maxCount} registrations used`;
+            } else {
+                apeCounter.textContent = `Status: Registration currently unavailable`;
+            }
+            
+            // Disable APE checkbox
+            const apeCheckbox = document.querySelector('#employeeTransaction input[value="Annual Physical Exam"]');
+            if (apeCheckbox) {
+                apeCheckbox.disabled = true;
+                apeCheckbox.checked = false;
+                const apeLabel = apeCheckbox.closest('label');
+                if (apeLabel) {
+                    apeLabel.style.opacity = '0.5';
+                    apeLabel.style.cursor = 'not-allowed';
+                    apeLabel.title = availabilityData.message || 'APE registration is currently not available';
+                }
+            }
+        } else {
+            // APE registration is available
+            apeWarning.classList.add('show');
+            apeWarningMessage.textContent = '✅ APE registration is currently available!';
+            apeCounter.textContent = `📊 Available slots: ${availabilityData.remainingSlots || 'N/A'}/${availabilityData.maxCount || 50} remaining`;
+            
+            // Enable APE checkbox (in case it was previously disabled)
+            const apeCheckbox = document.querySelector('#employeeTransaction input[value="Annual Physical Exam"]');
+            if (apeCheckbox) {
+                apeCheckbox.disabled = false;
+                const apeLabel = apeCheckbox.closest('label');
+                if (apeLabel) {
+                    apeLabel.style.opacity = '1';
+                    apeLabel.style.cursor = 'pointer';
+                    apeLabel.title = '';
+                }
+            }
+        }
+    }
+    
+    function hideAPEWarning() {
+        const apeWarning = document.getElementById('ape-warning');
+        apeWarning.classList.remove('show');
+        
+        // Re-enable APE checkbox when not selected
+        const apeCheckbox = document.querySelector('#employeeTransaction input[value="Annual Physical Exam"]');
+        if (apeCheckbox) {
+            apeCheckbox.disabled = false;
+            const apeLabel = apeCheckbox.closest('label');
+            if (apeLabel) {
+                apeLabel.style.opacity = '1';
+                apeLabel.style.cursor = 'pointer';
+                apeLabel.title = '';
+            }
+        }
+    }
+
+    // --- VALIDATION FUNCTIONS ---
+    function clearFieldError(fieldId) {
+        const field = document.getElementById(fieldId);
+        const errorDiv = document.getElementById(`error-${fieldId}`);
+        
+        if (field) {
+            field.classList.remove('field-error');
+        }
+        if (errorDiv) {
+            errorDiv.style.display = 'none';
+        }
+    }
+
+    function showFieldError(fieldId, message = null) {
+        const field = document.getElementById(fieldId);
+        const errorDiv = document.getElementById(`error-${fieldId}`);
+        
+        if (field) {
+            field.classList.add('field-error');
+            // Scroll into view if field is not visible
+            field.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        if (errorDiv) {
+            if (message) errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+    }
+
+    function validateIdFormat(id, company) {
+        if (!id || !company) return false;
+        
+        const idString = id.toString().trim();
+        const upper = idString.toUpperCase();
+        const inferredCompany = inferCompanyFromId(idString);
+        
+        // If company is "Other" or any of the companies that are not strictly validated by ID format,
+        // accept any non-empty ID. Strict formats are enforced for Company1,3,4,5,6,7 only.
+        const nonStrictCompanies = ['Company2','Company8','Company9','Company10','Company11','Local Hire','Third Party'];
+        if (company.toLowerCase().includes('other') || nonStrictCompanies.includes(company)) {
+            return idString.length > 0;
+        }
+        
+        // For specific companies, check if inferred company matches
+        if (inferredCompany) {
+            // If inferredCompany matches the selected company, it's valid.
+            if (company === 'Company7' && inferredCompany === 'Company7') {
+                return true;
+            }
+            return inferredCompany === company;
+        }
+        
+        return false;
+    }
+
+    function validatePage1() {
+        let isValid = true;
+        
+        // Clear all previous errors
+        clearFieldError('employeeTransaction');
+        clearFieldError('symptomsCheckboxes');
+        clearFieldError('antigenStatus');
+        clearFieldError('hasIdCheckboxGroup');
+        clearFieldError('companySelect');
+        clearFieldError('companyNameManualInput');
+        clearFieldError('idNumber');
+        clearFieldError('searchLastName');
+        clearFieldError('searchFirstName');
+        clearFieldError('agencyDirectOJT');
+        clearFieldError('hrRecruiterSelect');
+        clearFieldError('otherHRRecruiter');
+        
+        // Validate transaction selection
+        const selectedTransaction = getSelectedTransaction();
+        if (!selectedTransaction) {
+            showFieldError('employeeTransaction');
+            isValid = false;
+        }
+        
+        // Validate symptoms if visible
+        const symptomsVisible = !document.getElementById('symptomsCheckboxes').classList.contains('hidden');
+        if (symptomsVisible) {
+            const symptomCheckboxes = document.querySelectorAll('#symptomsCheckboxes input[type="checkbox"]');
+            const anySymptomChecked = Array.from(symptomCheckboxes).some(cb => cb.checked);
+            if (!anySymptomChecked) {
+                showFieldError('symptomsCheckboxes');
+                isValid = false;
+            }
+            
+            // Validate antigen status if required
+            const antigenVisible = !document.getElementById('antigenStatusSection').classList.contains('hidden');
+            if (antigenVisible) {
+                const antigenStatus = document.getElementById('antigenStatus').value;
+                if (!antigenStatus) {
+                    showFieldError('antigenStatus');
+                    isValid = false;
+                }
+            }
+        }
+        
+        // Validate Pre-employment specific fields
+        if (selectedTransaction === 'Pre-employment') {
+            const agencyDirectOJT = document.getElementById('agencyDirectOJT').value;
+            const hrRecruiter = document.getElementById('hrRecruiterSelect').value;
+            
+            if (!agencyDirectOJT) {
+                showFieldError('agencyDirectOJT');
+                isValid = false;
+            }
+            
+            if (!hrRecruiter) {
+                showFieldError('hrRecruiterSelect');
+                isValid = false;
+            } else if (hrRecruiter === 'other') {
+                const otherHR = document.getElementById('otherHRRecruiter').value.trim();
+                if (!otherHR) {
+                    showFieldError('otherHRRecruiter');
+                    isValid = false;
+                }
+            }
+        }
+        
+        // Validate ID checkbox selection
+        const hasIdChecked = document.getElementById('hasIdCheckbox').checked;
+        const noIdChecked = document.getElementById('noIdCheckbox').checked;
+        if (!hasIdChecked && !noIdChecked) {
+            showFieldError('hasIdCheckboxGroup');
+            isValid = false;
+        }
+        
+        // Validate company selection
+        const company = document.getElementById('companySelect').value;
+        if (!company) {
+            showFieldError('companySelect');
+            isValid = false;
+        } else if (company === 'Other') {
+            const manualCompany = document.getElementById('companyNameManualInput').value.trim();
+            if (!manualCompany) {
+                showFieldError('companyNameManualInput');
+                isValid = false;
+            }
+        }
+        
+        // Validate based on ID choice
+        if (hasIdChecked && company) {
+            const idNumber = document.getElementById('idNumber').value.trim();
+            if (!idNumber) {
+                showFieldError('idNumber', 'Please enter your ID number');
+                isValid = false;
+            } else if (!validateIdFormat(idNumber, company)) {
+                const companyForValidation = company === 'Other' ? 
+                    document.getElementById('companyNameManualInput').value.trim() : company;
+                showFieldError('idNumber', `Invalid ID format for ${companyForValidation}. Please check your ID number.`);
+                isValid = false;
+            }
+        } else if (noIdChecked) {
+            const lastName = document.getElementById('searchLastName').value.trim();
+            const firstName = document.getElementById('searchFirstName').value.trim();
+            
+            if (!lastName) {
+                showFieldError('searchLastName');
+                isValid = false;
+            }
+            if (!firstName) {
+                showFieldError('searchFirstName');
+                isValid = false;
+            }
+        }
+        
+        return isValid;
+    }
+
+    function validatePage2() {
+        let isValid = true;
+        
+        // Clear previous errors
+        clearFieldError('lastNameInput');
+        clearFieldError('firstNameInput');
+        clearFieldError('birthdateInput');
+        clearFieldError('genderInput');
+        
+        // Validate required fields
+        const lastName = document.getElementById('lastNameInput').value.trim();
+        const firstName = document.getElementById('firstNameInput').value.trim();
+        const birthdate = document.getElementById('birthdateInput').value.trim();
+        const gender = document.getElementById('genderInput').value;
+        
+        if (!lastName) {
+            showFieldError('lastNameInput');
+            isValid = false;
+        }
+        
+        if (!firstName) {
+            showFieldError('firstNameInput');
+            isValid = false;
+        }
+        
+        if (!birthdate) {
+            showFieldError('birthdateInput', 'Please enter your birthdate');
+            isValid = false;
+        } else if (!validateBirthdate(birthdate)) {
+            showFieldError('birthdateInput', 'Please enter a valid birthdate (MM/DD/YYYY)');
+            isValid = false;
+        }
+        
+        if (!gender) {
+            showFieldError('genderInput');
+            isValid = false;
+        }
+        
+        return isValid;
+    }
+
+    function validateBirthdate(dateStr) {
+        if (!dateStr) return false;
+        
+        // Check for date input format (YYYY-MM-DD)
+        if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+            const date = new Date(dateStr);
+            return date instanceof Date && !isNaN(date) && date < new Date();
+        }
+        
+        // Check for text input format (MM/DD/YYYY)
+        const dateRegex = /^(0[1-9]|1[0-2])\/(0[1-9]|[12][0-9]|3[01])\/([0-9]{4})$/;
+        if (!dateRegex.test(dateStr)) return false;
+        
+        const [, month, day, year] = dateStr.match(dateRegex);
+        const date = new Date(year, month - 1, day);
+        
+        return date.getMonth() === parseInt(month) - 1 && 
+               date.getDate() === parseInt(day) && 
+               date.getFullYear() === parseInt(year) &&
+               date < new Date();
+    }
+
+    function toggleBirthdateMode() {
+        const input = document.getElementById('birthdateInput');
+        const currentValue = input.value;
+        
+        if (birthdateIsDateType) {
+            // Switch to text input
+            input.type = 'text';
+            input.placeholder = 'MM/DD/YYYY or click calendar';
+            if (currentValue && /^\d{4}-\d{2}-\d{2}$/.test(currentValue)) {
+                // Convert YYYY-MM-DD to MM/DD/YYYY
+                const [year, month, day] = currentValue.split('-');
+                input.value = `${month}/${day}/${year}`;
+            }
+            birthdateIsDateType = false;
+        } else {
+            // Switch to date input
+            input.type = 'date';
+            input.placeholder = '';
+            if (currentValue && /^(0[1-9]|1[0-2])\/(0[1-9]|[12][0-9]|3[01])\/([0-9]{4})$/.test(currentValue)) {
+                // Convert MM/DD/YYYY to YYYY-MM-DD
+                const [month, day, year] = currentValue.split('/');
+                input.value = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+            }
+            birthdateIsDateType = true;
+        }
+    }
+
+    // --- EVENT LISTENERS (run when page loads) ---
+    document.addEventListener('DOMContentLoaded', () => {
+        // Add input listeners to clear validation errors
+        const inputs = ['companySelect', 'companyNameManualInput', 'idNumber', 
+                       'searchLastName', 'searchFirstName', 'lastNameInput', 'firstNameInput', 
+                       'birthdateInput', 'genderInput', 'antigenStatus', 'agencyDirectOJT', 
+                       'hrRecruiterSelect', 'otherHRRecruiter'];
+        
+        inputs.forEach(inputId => {
+            const element = document.getElementById(inputId);
+            if (element) {
+                element.addEventListener('input', () => clearFieldError(inputId));
+                element.addEventListener('change', () => clearFieldError(inputId));
+            }
+        });
+        
+        // Add listeners for checkbox groups
+        // Transaction checkboxes listener is added later in the transaction section
+        
+        const symptomCheckboxes = document.querySelectorAll('#symptomsCheckboxes input[type="checkbox"]');
+        symptomCheckboxes.forEach(cb => {
+            cb.addEventListener('change', () => clearFieldError('symptomsCheckboxes'));
+        });
+        
+        const idCheckboxes = document.querySelectorAll('#hasIdCheckboxGroup input[type="checkbox"]');
+        idCheckboxes.forEach(cb => {
+            cb.addEventListener('change', () => clearFieldError('hasIdCheckboxGroup'));
+        });
+        
+        // Show/hide symptoms based on transaction type
+        const transactionCheckboxes = document.querySelectorAll('#employeeTransaction input[type="checkbox"]');
+        const symptomsLabel = document.getElementById('symptomsLabel');
+        const symptomsCheckboxes = document.getElementById('symptomsCheckboxes');
+        const preEmpHRLabel = document.getElementById('preEmpHR');
+        const hrRecruiterSelect = document.getElementById('hrRecruiterSelect');
+        const otherHRRecruiterInput = document.getElementById('otherHRRecruiter');
+        // Hide HR recruiter section by default
+        preEmpHRLabel.classList.add('hidden');
+        hrRecruiterSelect.classList.add('hidden');
+        otherHRRecruiterInput.classList.add('hidden');
+
+        const agencyDirectOJTLabel = document.getElementById('AgencyDirectOJT');
+        const agencyDirectOJTSelect = document.getElementById('agencyDirectOJT');
+        
+        function updateTransactionRelatedFields() {
+            const selectedTransaction = getSelectedTransaction();
+            
+            // Check APE availability if APE is selected
+            if (selectedTransaction === 'Annual Physical Exam') {
+                checkAPEAvailability().then(availabilityData => {
+                    console.log('APE selection check result:', availabilityData);
+                    
+                    // Handle various response types
+                    if (availabilityData && availabilityData.result === 'error') {
+                        // Server error - assume APE is available to not block users
+                        console.warn('APE availability check failed during selection, allowing registration:', availabilityData.message);
+                        showAPEWarning({ 
+                            available: true, 
+                            message: '⚠️ Unable to verify APE availability. Registration is currently allowed.', 
+                            remainingSlots: 'Unknown',
+                            maxCount: 50 
+                        });
+                        return;
+                    }
+                    
+                    showAPEWarning(availabilityData);
+                    
+                    // If APE is explicitly not available, uncheck it and show an alert
+                    if (availabilityData && availabilityData.available === false) {
+                        const apeCheckbox = document.querySelector('#employeeTransaction input[value="Annual Physical Exam"]');
+                        if (apeCheckbox && apeCheckbox.checked) {
+                            apeCheckbox.checked = false;
+                            alert(`⚠️ APE Registration Not Available\n\n${availabilityData.message}\n\nPlease select a different transaction or try again later.`);
+                            // Recursively call to update fields after unchecking
+                            updateTransactionRelatedFields();
+                            return;
+                        }
+                    }
+                }).catch(error => {
+                    console.error('Error checking APE availability during selection:', error);
+                    // Show warning but allow registration on error
+                    showAPEWarning({ 
+                        available: true, 
+                        message: '⚠️ Unable to check APE availability. Registration is currently allowed.', 
+                        remainingSlots: 'Unknown',
+                        maxCount: 50 
+                    });
+                });
+            } else {
+                // Hide APE warning when not selected
+                hideAPEWarning();
+            }
+            
+            // Check for duplicate transaction registration
+            if (selectedTransaction) {
+                checkDuplicateTransaction().then(result => {
+                    if (result.isDuplicate) {
+                        showDuplicateWarning(result.message, selectedTransaction);
+                    } else {
+                        hideDuplicateWarning();
+                    }
+                }).catch(error => {
+                    console.error('Error checking duplicate in updateTransactionRelatedFields:', error);
+                    hideDuplicateWarning(); // Hide warning on error
+                });
+            } else {
+                hideDuplicateWarning();
+            }
+            
+            // Symptoms logic
+            const showSymptoms = selectedTransaction === 'Consultation' || selectedTransaction === 'Fit to Work';
+            if (showSymptoms) {
+                symptomsLabel.classList.remove('hidden');
+                symptomsCheckboxes.classList.remove('hidden');
+            } else {
+                symptomsLabel.classList.add('hidden');
+                symptomsCheckboxes.classList.add('hidden');
+                // if symptoms area is hidden, ensure antigen hidden/cleared
+                const antigenSection = document.getElementById('antigenStatusSection');
+                const antigenSelect = document.getElementById('antigenStatus');
+                const symptomCheckboxesAll = document.querySelectorAll('#symptomsCheckboxes input[type="checkbox"]');
+                if (antigenSection) antigenSection.classList.add('hidden');
+                if (antigenSelect) antigenSelect.value = '';
+                // also uncheck all symptom checkboxes
+                symptomCheckboxesAll.forEach(ch => ch.checked = false);
+            }
+            
+            // HR Recruiter logic
+            const showPreEmployment = selectedTransaction === 'Pre-employment';
+            if (showPreEmployment) {
+                preEmpHRLabel.classList.remove('hidden');
+                hrRecruiterSelect.classList.remove('hidden');
+                // Show/hide Other HR input based on current recruiter selection
+                if (hrRecruiterSelect.value === 'other') {
+                    otherHRRecruiterInput.classList.remove('hidden');
+                } else {
+                    otherHRRecruiterInput.classList.add('hidden');
+                }
+                // Show Agency/Direct/OJT
+                agencyDirectOJTLabel.classList.remove('hidden');
+                agencyDirectOJTSelect.classList.remove('hidden');
+            } else {
+                preEmpHRLabel.classList.add('hidden');
+                hrRecruiterSelect.classList.add('hidden');
+                otherHRRecruiterInput.classList.add('hidden');
+                // Hide Agency/Direct/OJT
+                agencyDirectOJTLabel.classList.add('hidden');
+                agencyDirectOJTSelect.classList.add('hidden');
+            }
+        }
+        
+        transactionCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', () => {
+                // Make checkboxes mutually exclusive (only one can be selected)
+                if (checkbox.checked) {
+                    transactionCheckboxes.forEach(otherCheckbox => {
+                        if (otherCheckbox !== checkbox) {
+                            otherCheckbox.checked = false;
+                        }
+                    });
+                }
+                clearFieldError('employeeTransaction');
+                updateTransactionRelatedFields();
+            });
+        });
+        
+        // Initial APE availability check on page load
+        checkAPEAvailability().then(availabilityData => {
+            console.log('APE availability check result:', availabilityData);
+            // Only show warning if APE is explicitly not available
+            if (availabilityData && availabilityData.available === false) {
+                showAPEWarning(availabilityData);
+            } else if (availabilityData && availabilityData.result === 'error') {
+                // If there's an API error, assume APE is available and show positive message
+                console.warn('APE availability check failed, assuming available:', availabilityData.message);
+                hideAPEWarning(); // Make sure APE checkbox is enabled
+            } else {
+                // APE is available or no specific restriction
+                hideAPEWarning(); // Make sure APE checkbox is enabled
+            }
+        }).catch(error => {
+            console.error('Error in initial APE availability check:', error);
+            // On error, assume APE is available to not block users
+            hideAPEWarning(); // Make sure APE checkbox is enabled
+        });
+        
+        // Symptom checkboxes behavior: show antigenStatusSection when any symptom except 'None' is checked
+        const antigenSection = document.getElementById('antigenStatusSection');
+        const antigenSelect = document.getElementById('antigenStatus');
+        const symptomCheckboxesAll = document.querySelectorAll('#symptomsCheckboxes input[type="checkbox"]');
+
+        function updateAntigenVisibility() {
+            const noneCheckbox = document.getElementById('symptom6');
+            const anyOtherChecked = Array.from(symptomCheckboxesAll).some(ch => ch.id !== 'symptom6' && ch.checked);
+            if (anyOtherChecked) {
+                // show antigen section
+                antigenSection.classList.remove('hidden');
+            } else {
+                // hide antigen and clear selection
+                antigenSection.classList.add('hidden');
+                if (antigenSelect) antigenSelect.value = '';
+            }
+            // if none is checked, ensure others are unchecked
+            if (noneCheckbox && noneCheckbox.checked) {
+                symptomCheckboxesAll.forEach(ch => { if (ch.id !== 'symptom6') ch.checked = false; });
+                antigenSection.classList.add('hidden');
+                if (antigenSelect) antigenSelect.value = '';
+            }
+        }
+
+        symptomCheckboxesAll.forEach(cb => {
+            cb.addEventListener('change', function() {
+                updateAntigenVisibility();
+            });
+        });
+
+        // Ensure antigen hides when symptoms are hidden by transaction selection
+        // This logic is now handled within the main transaction change handler
+        // No additional listener needed as the updateTransactionRelatedFields handles this
+
+        hrRecruiterSelect.addEventListener('change', function() {
+            if (this.value === 'other') {
+                otherHRRecruiterInput.classList.remove('hidden');
+            } else {
+                otherHRRecruiterInput.classList.add('hidden');
+            }
+        });
+
+        const companySelect = document.getElementById('companySelect');
+        const manualCompanyInput = document.getElementById('companyNameManualInput');
+        companySelect.addEventListener('change', function() {
+            if (this.value === 'Other') {
+                manualCompanyInput.classList.remove('hidden');
+                manualCompanyInput.required = true;
+            } else {
+                manualCompanyInput.classList.add('hidden');
+                manualCompanyInput.required = false;
+                manualCompanyInput.value = '';
+            }
+        });
+        const dateInput = document.getElementById('transactionDate');
+        if (dateInput) {
+            dateInput.value = new Date().toISOString().split('T')[0];
+        }
+
+        // Auto-select company based on ID format while typing
+        const idInput = document.getElementById('idNumber');
+        if (idInput) {
+            idInput.addEventListener('input', function() {
+                const raw = (idInput.value || '').toString().trim();
+                if (!raw) return;
+                const inferred = inferCompanyFromId(raw);
+                if (inferred) {
+                    console.log(`Auto-selecting company: ${inferred} for ID: ${raw}`);
+                    companySelect.value = inferred;
+                    // Trigger change event to update any dependent UI elements
+                    companySelect.dispatchEvent(new Event('change'));
+                    // Clear any validation errors for company selection
+                    clearFieldError('companySelect');
+                }
+                
+                // Check for duplicates when ID changes
+                debounceCheckDuplicate();
+            });
+        }
+
+        // Add duplicate checking for name fields
+        const nameFields = ['lastNameInput', 'firstNameInput', 'middleNameInput'];
+        nameFields.forEach(fieldId => {
+            const field = document.getElementById(fieldId);
+            if (field) {
+                field.addEventListener('input', debounceCheckDuplicate);
+            }
+        });
+
+        // Debounced duplicate checking to avoid too frequent API calls
+        let duplicateCheckTimeout;
+        function debounceCheckDuplicate() {
+            clearTimeout(duplicateCheckTimeout);
+            duplicateCheckTimeout = setTimeout(() => {
+                const selectedTransaction = getSelectedTransaction();
+                if (selectedTransaction) {
+                    checkDuplicateTransaction().then(result => {
+                        if (result.isDuplicate) {
+                            showDuplicateWarning(result.message, selectedTransaction);
+                        } else {
+                            hideDuplicateWarning();
+                        }
+                    }).catch(error => {
+                        console.error('Error in debounced duplicate check:', error);
+                        hideDuplicateWarning();
+                    });
+                }
+            }, 1000); // Wait 1 second after user stops typing
+        }
+    });
+
+    // --- PAGE 1 LOGIC ---
+    function handleIdChoice(selectedCheckbox) {
+        const hasIdCheckbox = document.getElementById('hasIdCheckbox');
+        const noIdCheckbox = document.getElementById('noIdCheckbox');
+        const idInputSection = document.getElementById('idInputSection');
+        const nextButton = document.getElementById('page1_nextButton');
+    const idNumber = document.getElementById('idNumber');
+    const idNumberLabel = document.getElementById('idNumberLabel');
+    const searchByName = document.getElementById('searchByName');
+
+        // Make checkboxes mutually exclusive
+        if (selectedCheckbox.id === 'hasIdCheckbox' && selectedCheckbox.checked) {
+            noIdCheckbox.checked = false;
+        }
+        if (selectedCheckbox.id === 'noIdCheckbox' && selectedCheckbox.checked) {
+            hasIdCheckbox.checked = false;
+        }
+
+        // Show/hide relevant sections
+        if (hasIdCheckbox.checked) {
+            idInputSection.classList.remove('hidden');
+            nextButton.textContent = 'Search Profile';
+            idNumber.classList.remove('hidden');
+            idNumberLabel.classList.remove('hidden');
+            nextButton.classList.remove('hidden');
+            searchByName.classList.add('hidden'); // Hide full name search fields
+        } else if (noIdCheckbox.checked) {
+            idInputSection.classList.remove('hidden');
+            nextButton.textContent  = 'Search by full name';
+            idNumber.classList.add('hidden');
+            idNumberLabel.classList.add('hidden');
+            nextButton.classList.remove('hidden');
+            searchByName.classList.remove('hidden'); // Show full name search fields
+        } else {
+            idInputSection.classList.add('hidden');
+            nextButton.classList.add('hidden');
+            searchByName.classList.add('hidden'); // Hide full name search fields
+        }
+    }
+
+
+    function proceedToNextStep() {
+        // Validate Page 1 before proceeding
+        if (!validatePage1()) {
+            return; // Stop if validation fails
+        }
+        
+        // Only set button state in searchProfile after validation
+        searchProfile();
+    }
+
+    function mapCompanyToSheet(company) {
+        // Map company name to sheet name for searching/saving
+        if (!company) return '';
+    const c = company.toString().trim().toLowerCase();
+
+    // Only accept the canonical Company1..Company11 or explicit Other(s).
+    if (c === 'company1') return 'Company1';
+    if (c === 'company2') return 'Company2';
+    if (c === 'company3') return 'Company3';
+    if (c === 'company4') return 'Company4';
+    if (c === 'company5') return 'Company5';
+    if (c === 'company6') return 'Company6';
+    if (c === 'company7') return 'Company7';
+    if (c === 'company8') return 'Company8';
+    if (c === 'company9') return 'Company9';
+    if (c === 'company10') return 'Company10';
+    if (c === 'company11') return 'Company11';
+
+    if (c === 'other' || c === 'others') return 'Others';
+
+    // Fallback: unknown entries map to Others
+    console.log(`Unmapped company "${company}" will be saved to Others sheet`);
+    return 'Others';
+    }
+
+    function searchProfile() {
+        const idNumber = document.getElementById('idNumber').value.trim();
+        const lastName = document.getElementById('searchLastName').value.trim();
+        const firstName = document.getElementById('searchFirstName').value.trim();
+        const middleName = document.getElementById('searchMiddleName').value.trim();
+        let companyName = document.getElementById('companySelect').value;
+
+        if (companyName === 'Other') {
+            companyName = document.getElementById('companyNameManualInput').value.trim();
+        }
+
+        // Validate company
+        if (!companyName) {
+            alert('Please select a company or enter a company name.');
+            return;
+        }
+
+        // Validate required search fields
+        if (!idNumber && (!lastName || !firstName)) {
+            alert('Please enter either an ID Number or your full name (last and first name).');
+            return;
+        }
+
+        // If searching by name, require both last and first name
+        if (!idNumber && (!lastName || !firstName)) {
+            alert('Please enter both Last Name and First Name to search by name.');
+            return;
+        }
+
+        // Map company for sheet search
+        const sheetCompany = mapCompanyToSheet(companyName);
+
+        const nextButton = document.getElementById('page1_nextButton');
+        nextButton.textContent = 'Searching...';
+        nextButton.disabled = true;
+
+        // Use GET method for profile searches to avoid JSON parsing issues
+        let url = SCRIPT_URL + '?';
+        if (idNumber) {
+            url += `action=getProfile&id=${encodeURIComponent(idNumber)}&companyName=${encodeURIComponent(sheetCompany)}`;
+        } else {
+            url += `action=getProfileByFullName&lastName=${encodeURIComponent(lastName)}&firstName=${encodeURIComponent(firstName)}&middleName=${encodeURIComponent(middleName)}&companyName=${encodeURIComponent(sheetCompany)}`;
+        }
+
+        fetch(url, {
+            method: 'GET'
+        })
+            .then(response => response.json())
+            .then(data => {
+                nextButton.disabled = false;
+                // Reset button label
+                const hasId = !!document.getElementById('hasIdCheckbox').checked;
+                nextButton.textContent = hasId ? 'Search Profile' : 'Search by full name';
+
+                // Normalize server response
+                const profiles = Array.isArray(data?.profiles) ? data.profiles
+                                  : (data?.profile ? [data.profile] : (data?.success ? [data] : []));
+
+                if (data?.success && profiles.length > 0) {
+                    const chosen = profiles[0];
+                    isExistingProfile = true;
+                    originalProfileData = chosen;
+                    fillProfileForm(chosen);
+                    alert('Profile found. Please verify the details below.');
+                    goToPage('page1_idCheck', 'page2_employeeData');
+                } else {
+                    isExistingProfile = false;
+                    originalProfileData = null;
+                    document.getElementById('idNumber').value = idNumber;
+                    // Autofill full name if searching by name
+                    if (!idNumber && lastName && firstName) {
+                        setTimeout(function() {
+                            document.getElementById('lastNameInput').value = lastName;
+                            document.getElementById('firstNameInput').value = firstName;
+                            document.getElementById('middleNameInput').value = middleName;
+                        }, 100); // slight delay to ensure page transition
+                    }
+                    alert('Profile not found. Please fill out the form to create a new profile.');
+                    goToPage('page1_idCheck', 'page2_employeeData');
+                }
+            })
+            .catch(error => {
+                console.error('Fetch error:', error);
+                nextButton.disabled = false;
+                alert('A critical error occurred. Please check the console.');
+            });
+    }
+
+    // Helper to fill the form
+    function fillProfileForm(profile) {
+        document.getElementById('lastNameInput').value = profile.lastName || '';
+        document.getElementById('firstNameInput').value = profile.firstName || '';
+        document.getElementById('middleNameInput').value = profile.middleName || '';
+        document.getElementById('suffixInput').value = profile.suffix || '';
+        if (profile.birthdate) {
+            // Handle different date formats - convert to MM/DD/YYYY for text input
+            let formattedDate = '';
+            if (/^\d{4}-\d{2}-\d{2}$/.test(profile.birthdate)) {
+                // YYYY-MM-DD format - convert to MM/DD/YYYY
+                const [year, month, day] = profile.birthdate.split('-');
+                formattedDate = `${month}/${day}/${year}`;
+            } else if (/^\d{4}\/\d{2}\/\d{2}$/.test(profile.birthdate)) {
+                // YYYY/MM/DD format - convert to MM/DD/YYYY
+                const [year, month, day] = profile.birthdate.split('/');
+                formattedDate = `${month}/${day}/${year}`;
+            } else if (/^(0[1-9]|1[0-2])\/(0[1-9]|[12][0-9]|3[01])\/([0-9]{4})$/.test(profile.birthdate)) {
+                // Already in MM/DD/YYYY format
+                formattedDate = profile.birthdate;
+            } else {
+                // Try to parse as date and format to MM/DD/YYYY
+                try {
+                    const date = new Date(profile.birthdate);
+                    if (!isNaN(date)) {
+                        const month = (date.getMonth() + 1).toString().padStart(2, '0');
+                        const day = date.getDate().toString().padStart(2, '0');
+                        const year = date.getFullYear();
+                        formattedDate = `${month}/${day}/${year}`;
+                    }
+                } catch (e) {
+                    console.warn('Unable to parse birthdate:', profile.birthdate);
+                }
+            }
+            document.getElementById('birthdateInput').value = formattedDate;
+        } else {
+            document.getElementById('birthdateInput').value = '';
+        }
+        document.getElementById('genderInput').value = profile.gender || '';
+        document.getElementById('contactNumberInput').value = profile.contactNumber || '';
+        document.getElementById('emailInput').value = profile.emailAddress || '';
+        document.getElementById('civilStatusInput').value = profile.civilStatus || '';
+        document.getElementById('departmentInput').value = profile.companyDepartment || '';
+        // ...add other fields as needed
+    }
+    // Check for duplicate transaction registration
+    async function checkDuplicateTransaction() {
+        try {
+            const idNumber = document.getElementById('idNumber').value.trim();
+            const transaction = getSelectedTransaction();
+            const lastName = document.getElementById('lastNameInput').value.trim();
+            const firstName = document.getElementById('firstNameInput').value.trim();
+            const middleName = document.getElementById('middleNameInput').value.trim();
+
+            // If no transaction is selected, no duplicate possible
+            if (!transaction) {
+                return { isDuplicate: false };
+            }
+
+            // If no identifying information (ID or name), can't check duplicates
+            if (!idNumber && !lastName && !firstName) {
+                return { isDuplicate: false };
+            }
+
+            console.log('Checking for duplicate transaction:', { idNumber, transaction, lastName, firstName, middleName });
+
+            // Create a test payload to check for duplicates (without actually registering)
+            const testData = {
+                timestamp: new Date().toISOString(),
+                id_number: idNumber,
+                transaction: transaction,
+                last_name: lastName,
+                first_name: firstName,
+                middle_name: middleName,
+                check_duplicate_only: true // Flag to indicate this is just a duplicate check
+            };
+
+            const params = new URLSearchParams();
+            Object.entries(testData).forEach(([k, v]) => {
+                if (v === undefined || v === null) v = '';
+                params.append(k, String(v));
+            });
+
+            const response = await fetch(TRANSACTION_SCRIPT_URL, {
+                method: 'POST',
+                body: params
+            });
+
+            const result = await response.json();
+            
+            if (result.result === "error" && result.duplicate && result.reason === "same_day_transaction_exists") {
+                return {
+                    isDuplicate: true,
+                    message: result.message,
+                    existingRow: result.existingRow,
+                    registrationTime: result.registrationTime
+                };
+            }
+
+            return { isDuplicate: false };
+
+        } catch (error) {
+            console.error('Error checking duplicate transaction:', error);
+            return { isDuplicate: false }; // Don't block submission on check error
+        }
+    }
+
+    // Duplicate warning display functions
+    function showDuplicateWarning(message, transaction) {
+        // Remove any existing warning
+        hideDuplicateWarning();
+        
+        // Create warning element
+        const warning = document.createElement('div');
+        warning.id = 'duplicateTransactionWarning';
+        warning.className = 'duplicate-warning pulsate-error';
+        warning.innerHTML = `
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <span style="font-size: 20px;">⚠️</span>
+                <div>
+                    <strong>Duplicate Registration Detected</strong><br>
+                    ${message}<br>
+                    <small style="opacity: 0.8;">You cannot register for the same transaction multiple times on the same day.</small>
+                </div>
+            </div>
+        `;
+        
+        // Add the warning after the transaction section
+        const transactionSection = document.getElementById('employeeTransaction');
+        transactionSection.parentNode.insertBefore(warning, transactionSection.nextSibling);
+        
+        // Disable the save button
+        const saveBtn = document.querySelector('#page2_employeeData button[onclick="saveAndProceed()"]');
+        if (saveBtn) {
+            saveBtn.disabled = true;
+            saveBtn.style.opacity = '0.5';
+            saveBtn.style.cursor = 'not-allowed';
+            saveBtn.title = 'Cannot proceed - duplicate transaction detected';
+        }
+    }
+
+    function hideDuplicateWarning() {
+        const warning = document.getElementById('duplicateTransactionWarning');
+        if (warning) {
+            warning.remove();
+        }
+        
+        // Re-enable the save button
+        const saveBtn = document.querySelector('#page2_employeeData button[onclick="saveAndProceed()"]');
+        if (saveBtn) {
+            saveBtn.disabled = false;
+            saveBtn.style.opacity = '1';
+            saveBtn.style.cursor = 'pointer';
+            saveBtn.title = '';
+        }
+    }
+
+    // --- PAGE 2 LOGIC ---
+    function saveAndProceed() {
+        // Validate BOTH Page 1 (transaction selection) AND Page 2 before proceeding
+        const selectedTransaction = getSelectedTransaction();
+        if (!selectedTransaction) {
+            showFieldError('employeeTransaction');
+            // Scroll back to Page 1 to show the error
+            goToPage('page2_employeeData', 'page1_idCheck');
+            return; // Stop if no transaction selected
+        }
+        
+        // Validate Page 2 before proceeding
+        if (!validatePage2()) {
+            return; // Stop if validation fails
+        }
+        
+        // Check APE availability if APE is selected
+        if (selectedTransaction === 'Annual Physical Exam') {
+            checkAPEAvailability().then(availabilityData => {
+                console.log('Final APE check result:', availabilityData);
+                
+                // Handle server errors gracefully
+                if (availabilityData && availabilityData.result === 'error') {
+                    console.warn('APE availability check failed during submission, proceeding anyway:', availabilityData.message);
+                    proceedWithImmediateNavigation();
+                    return;
+                }
+                
+                // Only block if explicitly not available
+                if (availabilityData && availabilityData.available === false) {
+                    alert(`❌ APE Registration Not Available\n\n${availabilityData.message}\n\nPlease go back and select a different transaction type.`);
+                    return;
+                }
+                
+                // APE is available or status unknown - proceed
+                proceedWithImmediateNavigation();
+            }).catch(error => {
+                console.error('Error checking APE availability during submission:', error);
+                // Proceed anyway if check fails
+                proceedWithImmediateNavigation();
+            });
+        } else {
+            // Not APE, proceed directly to immediate navigation
+            proceedWithImmediateNavigation();
+        }
+    }
+    
+    function proceedWithImmediateNavigation() {
+        // Disable the button immediately to prevent double clicks
+        const saveBtn = document.querySelector('#page2_employeeData button[onclick="saveAndProceed()"]');
+        if (saveBtn && saveBtn.dataset.locked === 'true') { return; }
+        if (saveBtn) {
+            saveBtn.disabled = true;
+            saveBtn.dataset.locked = 'true';
+        }
+
+        // 🚀 INSTANT NAVIGATION: Go to Page 3 immediately without waiting for backend
+        goToPage('page2_employeeData', 'page3_transaction');
+        
+        // Show processing status on page 3
+        showProcessingStatus();
+        
+        // Start background processing
+        startBackgroundProcessing();
+    }
+
+    function startBackgroundProcessing() {
+        // Final duplicate check before submission
+        checkDuplicateTransaction().then(result => {
+            if (result.isDuplicate) {
+                updateProcessingStatus('❌ Duplicate Registration Detected: ' + result.message, 'error');
+                return;
+            }
+            
+            // Proceed with save in background
+            proceedWithBackgroundSave();
+        }).catch(error => {
+            console.error('Error in final duplicate check:', error);
+            // Proceed anyway if duplicate check fails
+            proceedWithBackgroundSave();
+        });
+    }
+
+    function proceedWithBackgroundSave() {
+        updateProcessingStatus('💾 Saving your registration data...', 'info');
+        
+        if (isExistingProfile) {
+            // UPDATE MODE LOGIC
+            const currentProfileData = {
+                lastName: document.getElementById('lastNameInput').value,
+                firstName: document.getElementById('firstNameInput').value,
+                middleName: document.getElementById('middleNameInput').value,
+                suffix: document.getElementById('suffixInput').value,
+                birthdate: normalizeBirthdateForSaving(document.getElementById('birthdateInput').value),
+                gender: document.getElementById('genderInput').value,
+                contactNumber: document.getElementById('contactNumberInput').value,
+                emailAddress: document.getElementById('emailInput').value,
+                civilStatus: document.getElementById('civilStatusInput').value,
+                companyDepartment: document.getElementById('departmentInput').value
+            };
+            const changes = {};
+            for (const key in currentProfileData) {
+                if (originalProfileData && currentProfileData[key] !== originalProfileData[key]) {
+                    changes[key] = currentProfileData[key];
+                }
+            }
+            // Map company for sheet saving
+            const companyNameRaw = document.getElementById('companySelect').value;
+            let companyName = companyNameRaw;
+            if (companyNameRaw === 'Other') {
+                companyName = document.getElementById('companyNameManualInput').value.trim();
+            }
+            const sheetCompany = mapCompanyToSheet(companyName);
+            
+            if (Object.keys(changes).length > 0) {
+                updateProcessingStatus('🔄 Updating your profile...', 'info');
+                const updatePayload = {
+                    action: 'updateProfile',
+                    idNumber: (originalProfileData.idNumber || originalProfileData.id || ''),
+                    companyName: sheetCompany,
+                    match: {
+                        lastName: originalProfileData.lastName || '',
+                        firstName: originalProfileData.firstName || '',
+                        middleName: originalProfileData.middleName || '',
+                        suffix: originalProfileData.suffix || ''
+                    },
+                    updates: changes
+                };
+                
+                fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    body: JSON.stringify(updatePayload)
+                })
+                .then(res => res.json())
+                .then(result => {
+                    if (result.success) {
+                        updateProcessingStatus('📝 Registering your transaction...', 'info');
+                        return saveTransactionDataInBackground();
+                    } else {
+                        updateProcessingStatus('❌ Error updating profile: ' + result.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error during update:', error);
+                    updateProcessingStatus('❌ Network error during profile update', 'error');
+                });
+            } else {
+                // No profile changes, just save transaction
+                updateProcessingStatus('📝 Registering your transaction...', 'info');
+                saveTransactionDataInBackground();
+            }
+        } else {
+            // CREATE MODE LOGIC
+            updateProcessingStatus('👤 Creating new profile...', 'info');
+            const newProfileData = {
+                action: 'createProfile',
+                idNumber: document.getElementById('idNumber').value || '',
+                lastName: document.getElementById('lastNameInput').value,
+                firstName: document.getElementById('firstNameInput').value,
+                middleName: document.getElementById('middleNameInput').value,
+                suffix: document.getElementById('suffixInput').value,
+                birthdate: normalizeBirthdateForSaving(document.getElementById('birthdateInput').value),
+                gender: document.getElementById('genderInput').value,
+                contactNumber: document.getElementById('contactNumberInput').value,
+                emailAddress: document.getElementById('emailInput').value,
+                civilStatus: document.getElementById('civilStatusInput').value,
+                companyDepartment: document.getElementById('departmentInput').value,
+                companyName: (function() {
+                    const companyNameRaw = document.getElementById('companySelect').value;
+                    let companyName = companyNameRaw;
+                    if (companyNameRaw === 'Other') {
+                        companyName = document.getElementById('companyNameManualInput').value.trim();
+                    }
+                    return mapCompanyToSheet(companyName);
+                })()
+            };
+            
+            if(!newProfileData.lastName || !newProfileData.firstName) {
+                updateProcessingStatus('❌ Missing required information: Last Name and First Name are required', 'error');
+                return;
+            }
+            
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                body: JSON.stringify(newProfileData)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if(result.success) {
+                    isExistingProfile = true;
+                    originalProfileData = newProfileData;
+                    updateProcessingStatus('📝 Registering your transaction...', 'info');
+                    return saveTransactionDataInBackground();
+                } else {
+                    updateProcessingStatus('❌ Error creating profile: ' + result.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error in save request:', error);
+                updateProcessingStatus('❌ Network error during profile creation', 'error');
+            });
+        }
+    }
+
+    function saveTransactionDataInBackground() {
+        try {
+            const antigenSelect = document.getElementById('antigenStatus');
+            const antigenValue = antigenSelect ? (antigenSelect.value || '') : '';
+            
+            // Build an idempotency key stable across quick repeats
+            const idemKey = [
+                'tx',
+                (document.getElementById('idNumber') && document.getElementById('idNumber').value.trim()) || '',
+                getSelectedTransaction() || '',
+                (document.getElementById('lastNameInput') && document.getElementById('lastNameInput').value.trim().toLowerCase()) || '',
+                (document.getElementById('firstNameInput') && document.getElementById('firstNameInput').value.trim().toLowerCase()) || '',
+                (document.getElementById('middleNameInput') && document.getElementById('middleNameInput').value.trim().toLowerCase()) || ''
+            ].join('|');
+
+            const transactionData = {
+                timestamp: formatLocalTimestamp(),
+                id_number: (document.getElementById('idNumber') && document.getElementById('idNumber').value.trim()) || '',
+                transaction: getSelectedTransaction() || '',
+                last_name: (document.getElementById('lastNameInput') && document.getElementById('lastNameInput').value.trim()) || '',
+                first_name: (document.getElementById('firstNameInput') && document.getElementById('firstNameInput').value.trim()) || '',
+                middle_name: (document.getElementById('middleNameInput') && document.getElementById('middleNameInput').value.trim()) || '',
+                suffix: (document.getElementById('suffixInput') && document.getElementById('suffixInput').value.trim()) || '',
+                birthdate: normalizeBirthdateForSaving((document.getElementById('birthdateInput') && document.getElementById('birthdateInput').value) || ''),
+                gender: (document.getElementById('genderInput') && document.getElementById('genderInput').value) || '',
+                contact_number: (document.getElementById('contactNumberInput') && document.getElementById('contactNumberInput').value.trim()) || '',
+                email_address: (document.getElementById('emailInput') && document.getElementById('emailInput').value.trim()) || '',
+                civil_status: (document.getElementById('civilStatusInput') && document.getElementById('civilStatusInput').value) || '',
+                company: (document.getElementById('companySelect') && (document.getElementById('companySelect').value === 'Other' ? (document.getElementById('companyNameManualInput') && document.getElementById('companyNameManualInput').value.trim()) : document.getElementById('companySelect').value)) || '',
+                company_department: (document.getElementById('departmentInput') && document.getElementById('departmentInput').value.trim()) || '',
+                symptoms: (function() {
+                    const checked = Array.from(document.querySelectorAll('#symptomsCheckboxes input[type="checkbox"]:checked')).map(cb => cb.value);
+                    return checked.join(', ') || '';
+                })(),
+                hrRecruiter: (function() {
+                    const hr = document.getElementById('hrRecruiterSelect');
+                    if (!hr) return '';
+                    if (hr.value === 'other') {
+                        return (document.getElementById('otherHRRecruiter') && document.getElementById('otherHRRecruiter').value.trim()) || '';
+                    }
+                    return hr.value || '';
+                })(),
+                agencyDirectOJT: (function() {
+                    const sel = document.getElementById('agencyDirectOJT');
+                    return (sel && sel.value) ? sel.value : '';
+                })(),
+                antigen: antigenValue,
+                idempotency_key: idemKey
+            };
+
+            // Send as form-encoded to avoid CORS preflight (no custom headers)
+            const params = new URLSearchParams();
+            Object.entries(transactionData).forEach(([k, v]) => {
+                if (v === undefined || v === null) v = '';
+                if (Array.isArray(v)) v = v.join(', ');
+                params.append(k, String(v));
+            });
+
+            return fetch(TRANSACTION_SCRIPT_URL, {
+                method: 'POST',
+                body: params
+            })
+            .then(resp => resp.json())
+            .then(result => {
+                console.log('Transaction script response:', result);
+                if (result.result === 'success') {
+                    updateProcessingStatus('✅ Registration completed successfully! Your information has been saved.', 'success');
+                    showProcessingNotification('✅ Registration Complete! You may now proceed to the waiting area.', 'success');
+                } else {
+                    updateProcessingStatus('❌ Transaction failed: ' + (result.error || result.message || 'Unknown error'), 'error');
+                }
+                return result;
+            })
+            .catch(err => {
+                console.error('Transaction post failed:', err);
+                updateProcessingStatus('❌ Network error during transaction registration', 'error');
+                throw err;
+            });
+        } catch (err) {
+            console.error('saveTransactionDataInBackground error:', err);
+            updateProcessingStatus('❌ Error processing transaction data', 'error');
+            throw err;
+        }
+    }
+
+    // Processing status functions
+    function showProcessingStatus() {
+        const statusDiv = document.getElementById('processingStatus');
+        if (statusDiv) {
+            statusDiv.style.display = 'block';
+            updateProcessingStatus('🔄 Starting registration process...', 'info');
+        }
+    }
+
+    function updateProcessingStatus(message, type = 'info') {
+        const statusDiv = document.getElementById('processingStatus');
+        const messageDiv = document.getElementById('processingMessage');
+        
+        if (messageDiv) {
+            let icon = '';
+            if (type === 'success') {
+                icon = '';
+                messageDiv.style.color = '#2e7d32';
+            } else if (type === 'error') {
+                icon = '';
+                messageDiv.style.color = '#c62828';
+            } else {
+                icon = '<div class="spinner" style="display: inline-block; margin-right: 0.75rem;"></div>';
+                messageDiv.style.color = '#1565c0';
+            }
+            
+            messageDiv.innerHTML = icon + message;
+        }
+        
+        // Also show floating notification for important updates
+        if (type === 'success' || type === 'error') {
+            showProcessingNotification(message, type);
+        }
+    }
+
+    // Floating notification functions
+    function showProcessingNotification(message, type = 'info') {
+        // Remove existing notification
+        const existing = document.querySelector('.processing-notification');
+        if (existing) {
+            existing.remove();
+        }
+        
+        // Create new notification
+        const notification = document.createElement('div');
+        notification.className = `processing-notification ${type}`;
+        
+        let icon = '';
+        if (type === 'success') {
+            icon = '✅';
+        } else if (type === 'error') {
+            icon = '❌';
+        } else {
+            icon = '<div class="spinner"></div>';
+        }
+        
+        notification.innerHTML = `
+            ${typeof icon === 'string' && icon.includes('div') ? icon : `<span>${icon}</span>`}
+            <span>${message}</span>
+            <button class="close-btn" onclick="this.parentElement.remove()">×</button>
+        `;
+        
+        document.body.appendChild(notification);
+        
+        // Show notification
+        setTimeout(() => {
+            notification.classList.add('show');
+        }, 100);
+        
+        // Auto-remove after delay (except for errors)
+        if (type !== 'error') {
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.classList.remove('show');
+                    setTimeout(() => {
+                        if (notification.parentElement) {
+                            notification.remove();
+                        }
+                    }, 300);
+                }
+            }, type === 'success' ? 5000 : 8000);
+        }
+    }
+
+
+
+    function proceedWithSave() {
+        // Disable the button immediately to prevent double clicks
+        const saveBtn = document.querySelector('#page2_employeeData button[onclick="saveAndProceed()"]');
+        if (saveBtn && saveBtn.dataset.locked === 'true') { return; }
+        if (saveBtn) {
+            saveBtn.disabled = true;
+            saveBtn.dataset.locked = 'true';
+        }
+        let finished = false;
+        function enableSaveBtn() {
+            if (finished) return;
+            if (saveBtn) {
+                saveBtn.disabled = false;
+                saveBtn.dataset.locked = 'false';
+            }
+        }
+        function markFinished() {
+            finished = true;
+            if (saveBtn) {
+                saveBtn.disabled = true;
+                saveBtn.dataset.locked = 'true';
+            }
+        }
+        // Build and send the transaction JSON to TRANSACTION_SCRIPT_URL
+        function saveTransactionData(additionalFields = {}) {
+            try {
+                const antigenSelect = document.getElementById('antigenStatus');
+                const antigenValue = antigenSelect ? (antigenSelect.value || '') : '';
+                // Build an idempotency key stable across quick repeats
+                const idemKey = [
+                    'tx',
+                    (document.getElementById('idNumber') && document.getElementById('idNumber').value.trim()) || '',
+                    getSelectedTransaction() || '',
+                    (document.getElementById('lastNameInput') && document.getElementById('lastNameInput').value.trim().toLowerCase()) || '',
+                    (document.getElementById('firstNameInput') && document.getElementById('firstNameInput').value.trim().toLowerCase()) || '',
+                    (document.getElementById('middleNameInput') && document.getElementById('middleNameInput').value.trim().toLowerCase()) || ''
+                ].join('|');
+
+                const transactionData = {
+                    timestamp: formatLocalTimestamp(),
+                    id_number: (document.getElementById('idNumber') && document.getElementById('idNumber').value.trim()) || '',
+                    transaction: getSelectedTransaction() || '',
+                    last_name: (document.getElementById('lastNameInput') && document.getElementById('lastNameInput').value.trim()) || '',
+                    first_name: (document.getElementById('firstNameInput') && document.getElementById('firstNameInput').value.trim()) || '',
+                    middle_name: (document.getElementById('middleNameInput') && document.getElementById('middleNameInput').value.trim()) || '',
+                    suffix: (document.getElementById('suffixInput') && document.getElementById('suffixInput').value.trim()) || '',
+                    birthdate: normalizeBirthdateForSaving((document.getElementById('birthdateInput') && document.getElementById('birthdateInput').value) || ''),
+                    gender: (document.getElementById('genderInput') && document.getElementById('genderInput').value) || '',
+                    contact_number: (document.getElementById('contactNumberInput') && document.getElementById('contactNumberInput').value.trim()) || '',
+                    email_address: (document.getElementById('emailInput') && document.getElementById('emailInput').value.trim()) || '',
+                    civil_status: (document.getElementById('civilStatusInput') && document.getElementById('civilStatusInput').value) || '',
+                    company: (document.getElementById('companySelect') && (document.getElementById('companySelect').value === 'Other' ? (document.getElementById('companyNameManualInput') && document.getElementById('companyNameManualInput').value.trim()) : document.getElementById('companySelect').value)) || '',
+                    company_department: (document.getElementById('departmentInput') && document.getElementById('departmentInput').value.trim()) || '',
+                    symptoms: (function() {
+                        const checked = Array.from(document.querySelectorAll('#symptomsCheckboxes input[type="checkbox"]:checked')).map(cb => cb.value);
+                        return checked.join(', ') || '';
+                    })(),
+                    hrRecruiter: (function() {
+                        const hr = document.getElementById('hrRecruiterSelect');
+                        if (!hr) return '';
+                        if (hr.value === 'other') {
+                            return (document.getElementById('otherHRRecruiter') && document.getElementById('otherHRRecruiter').value.trim()) || '';
+                        }
+                        return hr.value || '';
+                    })(),
+                    agencyDirectOJT: (function() {
+                        const sel = document.getElementById('agencyDirectOJT');
+                        return (sel && sel.value) ? sel.value : '';
+                    })(),
+                    antigen: antigenValue,
+                    idempotency_key: idemKey,
+                    ...additionalFields
+                };
+
+                // Send as form-encoded to avoid CORS preflight (no custom headers)
+                const params = new URLSearchParams();
+                Object.entries(transactionData).forEach(([k, v]) => {
+                    if (v === undefined || v === null) v = '';
+                    if (Array.isArray(v)) v = v.join(', ');
+                    params.append(k, String(v));
+                });
+
+                return fetch(TRANSACTION_SCRIPT_URL, {
+                    method: 'POST',
+                    body: params
+                })
+                .then(resp => resp.json())
+                .then(result => {
+                    console.log('Transaction script response:', result);
+                    
+                    // Handle same-day transaction duplicate error
+                    if (result.result === "error" && result.duplicate && result.reason === "same_day_transaction_exists") {
+                        const errorMsg = result.message || "You have already registered for this transaction today.";
+                        alert(`❌ Duplicate Registration Detected\n\n${errorMsg}`);
+                        throw new Error(errorMsg);
+                    }
+                    
+                    // Handle other errors
+                    if (result.result === "error") {
+                        const errorMsg = result.error || result.message || "Unknown error occurred";
+                        alert(`❌ Registration Failed\n\n${errorMsg}`);
+                        throw new Error(errorMsg);
+                    }
+                    
+                    return result;
+                })
+                .catch(err => {
+                    console.error('Transaction post failed:', err);
+                    throw err;
+                });
+            } catch (err) {
+                console.error('saveTransactionData error:', err);
+                throw err;
+            }
+        }
+        // Remove eager duplicate call; only call after update/create succeeds
+    if (isExistingProfile) {
+            // UPDATE MODE LOGIC
+            const currentProfileData = {
+                lastName: document.getElementById('lastNameInput').value,
+                firstName: document.getElementById('firstNameInput').value,
+                middleName: document.getElementById('middleNameInput').value,
+                suffix: document.getElementById('suffixInput').value,
+                birthdate: normalizeBirthdateForSaving(document.getElementById('birthdateInput').value),
+                gender: document.getElementById('genderInput').value,
+                contactNumber: document.getElementById('contactNumberInput').value,
+                emailAddress: document.getElementById('emailInput').value,
+                civilStatus: document.getElementById('civilStatusInput').value,
+                companyDepartment: document.getElementById('departmentInput').value
+            };
+            const changes = {};
+            for (const key in currentProfileData) {
+                if (originalProfileData && currentProfileData[key] !== originalProfileData[key]) {
+                    changes[key] = currentProfileData[key];
+                }
+            }
+            // Map company for sheet saving
+            const companyNameRaw = document.getElementById('companySelect').value;
+            let companyName = companyNameRaw;
+            if (companyNameRaw === 'Other') {
+                companyName = document.getElementById('companyNameManualInput').value.trim();
+            }
+            const sheetCompany = mapCompanyToSheet(companyName);
+            if (Object.keys(changes).length > 0) {
+                const updatePayload = {
+                    action: 'updateProfile',
+                    idNumber: (originalProfileData.idNumber || originalProfileData.id || ''),
+                    companyName: sheetCompany,
+                    // Provide original match info so backend can locate row even without ID
+                    match: {
+                        lastName: originalProfileData.lastName || '',
+                        firstName: originalProfileData.firstName || '',
+                        middleName: originalProfileData.middleName || '',
+                        suffix: originalProfileData.suffix || ''
+                    },
+                    updates: changes
+                };
+                fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    body: JSON.stringify(updatePayload)
+                })
+                .then(res => res.json())
+                .then(result => {
+                    if (result.success) {
+                        alert('Profile updated successfully!');
+                        return saveTransactionData().then(() => {
+                            goToPage('page2_employeeData', 'page3_transaction');
+                            populateSummary();
+                            markFinished();
+                        }).catch((error) => {
+                            console.error('Transaction save failed after profile update:', error);
+                            // Profile was updated successfully, but transaction save failed
+                            enableSaveBtn();
+                        });
+                    } else {
+                        alert(`Error updating profile: ${result.message}`);
+                        enableSaveBtn();
+                    }
+                }).catch(error => {
+                    console.error('Error during update:', error);
+                    alert('A critical error occurred. Please try again.');
+                    enableSaveBtn();
+                });
+            } else {
+                saveTransactionData()
+                    .then(() => {
+                        goToPage('page2_employeeData', 'page3_transaction');
+                        populateSummary();
+                        markFinished();
+                    })
+                    .catch(() => {
+                        enableSaveBtn();
+                    });
+            }
+        } else {
+            // CREATE MODE LOGIC (allow no ID)
+            const newProfileData = {
+                action: 'createProfile',
+                idNumber: document.getElementById('idNumber').value || '',
+                lastName: document.getElementById('lastNameInput').value,
+                firstName: document.getElementById('firstNameInput').value,
+                middleName: document.getElementById('middleNameInput').value,
+                suffix: document.getElementById('suffixInput').value,
+                birthdate: normalizeBirthdateForSaving(document.getElementById('birthdateInput').value),
+                gender: document.getElementById('genderInput').value,
+                contactNumber: document.getElementById('contactNumberInput').value,
+                emailAddress: document.getElementById('emailInput').value,
+                civilStatus: document.getElementById('civilStatusInput').value,
+                companyDepartment: document.getElementById('departmentInput').value,
+                // Use mapped company for sheet
+                companyName: (function() {
+                    const companyNameRaw = document.getElementById('companySelect').value;
+                    let companyName = companyNameRaw;
+                    if (companyNameRaw === 'Other') {
+                        companyName = document.getElementById('companyNameManualInput').value.trim();
+                    }
+                    return mapCompanyToSheet(companyName);
+                })()
+            };
+            if(!newProfileData.lastName || !newProfileData.firstName) {
+                alert("Last Name and First Name are required to create a new profile.");
+                enableSaveBtn();
+                return;
+            }
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                body: JSON.stringify(newProfileData)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if(result.success) {
+                    alert('New profile successfully created!');
+                    isExistingProfile = true;
+                    originalProfileData = newProfileData;
+                    return saveTransactionData().then(() => {
+                        goToPage('page2_employeeData', 'page3_transaction');
+                        populateSummary();
+                        markFinished();
+                    }).catch((error) => {
+                        console.error('Transaction save failed after profile creation:', error);
+                        // Profile was created successfully, but transaction save failed
+                        enableSaveBtn();
+                    });
+                } else {
+                    alert(`Error creating profile: ${result.message}`);
+                    enableSaveBtn();
+                }
+            })
+            .catch(error => {
+                console.error('Error in save request:', error);
+                alert('A critical error occurred. Please try again.');
+                enableSaveBtn();
+            });
+        }
+    }
+
+    // Helper function to normalize birthdate for saving
+    function normalizeBirthdateForSaving(dateStr) {
+        if (!dateStr) return '';
+        
+        // If it's in MM/DD/YYYY format, convert to YYYY-MM-DD
+        if (/^(0[1-9]|1[0-2])\/(0[1-9]|[12][0-9]|3[01])\/([0-9]{4})$/.test(dateStr)) {
+            const [month, day, year] = dateStr.split('/');
+            return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+        }
+        
+        // If it's already in YYYY-MM-DD format, return as is
+        if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+            return dateStr;
+        }
+        
+        // Try to parse and normalize
+        try {
+            const date = new Date(dateStr);
+            if (!isNaN(date)) {
+                const year = date.getFullYear();
+                const month = (date.getMonth() + 1).toString().padStart(2, '0');
+                const day = date.getDate().toString().padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            }
+        } catch (e) {
+            console.warn('Unable to normalize birthdate:', dateStr);
+        }
+        
+        return dateStr; // Return as is if unable to normalize
+    }
+
+    function populateSummary() {
+        const summaryContent = document.getElementById('summaryContent');
+        if (!summaryContent) return;
+        
+        let summaryHTML = '';
+        
+        // Transaction
+        const selectedTransaction = getSelectedTransaction();
+        summaryHTML += `<div class="summary-item">
+            <span class="summary-label">Transaction:</span>
+            <span class="summary-value">${selectedTransaction || 'Not selected'}</span>
+        </div>`;
+        
+        // Company
+        let companyName = document.getElementById('companySelect').value;
+        if (companyName === 'Other') {
+            companyName = document.getElementById('companyNameManualInput').value.trim();
+        }
+        summaryHTML += `<div class="summary-item">
+            <span class="summary-label">Company:</span>
+            <span class="summary-value">${companyName || 'Not specified'}</span>
+        </div>`;
+        
+        // ID Number (if applicable)
+        const hasId = document.getElementById('hasIdCheckbox').checked;
+        if (hasId) {
+            const idNumber = document.getElementById('idNumber').value.trim();
+            summaryHTML += `<div class="summary-item">
+                <span class="summary-label">ID Number:</span>
+                <span class="summary-value">${idNumber || 'Not provided'}</span>
+            </div>`;
+        }
+        
+        // Personal Information
+        const lastName = document.getElementById('lastNameInput').value.trim();
+        const firstName = document.getElementById('firstNameInput').value.trim();
+        const middleName = document.getElementById('middleNameInput').value.trim();
+        const suffix = document.getElementById('suffixInput').value.trim();
+        
+        let fullName = `${lastName}, ${firstName}`;
+        if (middleName) fullName += ` ${middleName}`;
+        if (suffix) fullName += ` ${suffix}`;
+        
+        summaryHTML += `<div class="summary-item">
+            <span class="summary-label">Full Name:</span>
+            <span class="summary-value">${fullName}</span>
+        </div>`;
+        
+        const birthdate = document.getElementById('birthdateInput').value.trim();
+        summaryHTML += `<div class="summary-item">
+            <span class="summary-label">Birthdate:</span>
+            <span class="summary-value">${birthdate || 'Not provided'}</span>
+        </div>`;
+        
+        const gender = document.getElementById('genderInput').value;
+        summaryHTML += `<div class="summary-item">
+            <span class="summary-label">Gender:</span>
+            <span class="summary-value">${gender || 'Not specified'}</span>
+        </div>`;
+        
+        const contactNumber = document.getElementById('contactNumberInput').value.trim();
+        if (contactNumber) {
+            summaryHTML += `<div class="summary-item">
+                <span class="summary-label">Contact Number:</span>
+                <span class="summary-value">${contactNumber}</span>
+            </div>`;
+        }
+        
+        const email = document.getElementById('emailInput').value.trim();
+        if (email) {
+            summaryHTML += `<div class="summary-item">
+                <span class="summary-label">Email:</span>
+                <span class="summary-value">${email}</span>
+            </div>`;
+        }
+        
+        const civilStatus = document.getElementById('civilStatusInput').value;
+        if (civilStatus) {
+            summaryHTML += `<div class="summary-item">
+                <span class="summary-label">Civil Status:</span>
+                <span class="summary-value">${civilStatus}</span>
+            </div>`;
+        }
+        
+        const department = document.getElementById('departmentInput').value.trim();
+        if (department) {
+            summaryHTML += `<div class="summary-item">
+                <span class="summary-label">Department:</span>
+                <span class="summary-value">${department}</span>
+            </div>`;
+        }
+        
+        // Symptoms (if visible)
+        const symptomsVisible = !document.getElementById('symptomsCheckboxes').classList.contains('hidden');
+        if (symptomsVisible) {
+            const symptomCheckboxes = document.querySelectorAll('#symptomsCheckboxes input[type="checkbox"]:checked');
+            const selectedSymptoms = Array.from(symptomCheckboxes).map(cb => cb.value);
+            summaryHTML += `<div class="summary-item">
+                <span class="summary-label">Symptoms:</span>
+                <span class="summary-value">${selectedSymptoms.length > 0 ? selectedSymptoms.join(', ') : 'None selected'}</span>
+            </div>`;
+            
+            // Antigen status (if visible)
+            const antigenVisible = !document.getElementById('antigenStatusSection').classList.contains('hidden');
+            if (antigenVisible) {
+                const antigenStatus = document.getElementById('antigenStatus').value;
+                summaryHTML += `<div class="summary-item">
+                    <span class="summary-label">Antigen Test:</span>
+                    <span class="summary-value">${antigenStatus || 'Not specified'}</span>
+                </div>`;
+            }
+        }
+        
+        // Pre-employment specific fields
+        if (selectedTransaction === 'Pre-employment') {
+            const agencyDirectOJT = document.getElementById('agencyDirectOJT').value;
+            summaryHTML += `<div class="summary-item">
+                <span class="summary-label">Hiring Status:</span>
+                <span class="summary-value">${agencyDirectOJT || 'Not specified'}</span>
+            </div>`;
+            
+            const hrRecruiter = document.getElementById('hrRecruiterSelect').value;
+            let hrRecruiterValue = hrRecruiter;
+            if (hrRecruiter === 'other') {
+                const otherHR = document.getElementById('otherHRRecruiter').value.trim();
+                hrRecruiterValue = otherHR || 'Other (not specified)';
+            }
+            summaryHTML += `<div class="summary-item">
+                <span class="summary-label">HR Recruiter:</span>
+                <span class="summary-value">${hrRecruiterValue || 'Not specified'}</span>
+            </div>`;
+        }
+        
+        summaryContent.innerHTML = summaryHTML;
+    }
+
+    // --- UTILITY/NAVIGATION FUNCTIONS ---
+    function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+    function formatLocalTimestamp(d = new Date()) {
+        const yyyy = d.getFullYear();
+        const mm = pad2(d.getMonth() + 1);
+        const dd = pad2(d.getDate());
+        const HH = pad2(d.getHours());
+        const MM = pad2(d.getMinutes());
+        return `${mm}/${dd}/${yyyy} ${HH}:${MM}`;
+    }
+
+    // Infer company from ID rules (client-side) and return the exact option value for #companySelect
+    function inferCompanyFromId(id) {
+        try {
+            const idString = (id || '').toString().trim();
+            console.log(`inferCompanyFromId called with: "${id}" -> processed as: "${idString}"`);
+            if (!idString) return null;
+            const upper = idString.toUpperCase();
+            const p3 = upper.substring(0, 3);
+            const p2 = upper.substring(0, 2);
+            const p4 = upper.substring(0, 4);
+            console.log(`ID analysis: length=${upper.length}, p4="${p4}"`);
+
+            const validCompany1Prefixes = ['600','601','602','603','604','605','606','607','608','609'];
+            const validCompany3Prefixes = ['F1','F2'];
+            const validCompany4Prefixes = ['1000', '5700'];
+            const validCompany5Prefixes = ['4000'];
+            const validCompany6Prefixes = ['6000'];
+            const validCompany7Prefixes = ['6800'];
+
+            // Company1: 7 digits, starts with listed 600-609
+            if (upper.length === 7 && validCompany1Prefixes.includes(p3)) {
+                console.log(`Matched Company1 for ID: ${upper}`);
+                return 'Company1';
+            }
+            // Company3: 8 chars, starts with F1 or F2
+            if (upper.length === 8 && validCompany3Prefixes.includes(p2)) {
+                console.log(`Matched Company3 for ID: ${upper}`);
+                return 'Company3';
+            }
+            // Company4: 8 digits, 1000xxxx or 5700xxxx
+            if (upper.length === 8 && validCompany4Prefixes.includes(p4)) {
+                console.log(`Matched Company4 for ID: ${upper}`);
+                return 'Company4';
+            }
+            // Company5: 8 digits, 4000xxxx
+            if (upper.length === 8 && validCompany5Prefixes.includes(p4)) {
+                console.log(`Matched Company5 for ID: ${upper}`);
+                return 'Company5';
+            }
+            // Company6: 8 digits, 6000xxxx
+            if (upper.length === 8 && validCompany6Prefixes.includes(p4)) {
+                console.log(`Matched Company6 for ID: ${upper}`);
+                return 'Company6';
+            }
+            // Company7: 8 digits, 6800xxxx
+            if (upper.length === 8 && validCompany7Prefixes.includes(p4)) {
+                console.log(`Matched Company7 for ID: ${upper}`);
+                return 'Company7';
+            }
+            console.log(`No company match for ID: ${upper}`);
+            return null;
+        } catch (e) {
+            console.error('inferCompanyFromId error:', e);
+            return null;
+        }
+    }
+
+    function goToPage(fromPageId, toPageId) {
+        document.getElementById(fromPageId).classList.add('hidden');
+        document.getElementById(toPageId).classList.remove('hidden');
+        setActiveStepByPageId(toPageId);
+        
+        // If navigating to page 3, populate the summary
+        if (toPageId === 'page3_transaction') {
+            populateSummary();
+        }
+    }
+
+    function goBackToPage(toPageId, fromPageId) {
+        document.getElementById(fromPageId).classList.add('hidden');
+        document.getElementById(toPageId).classList.remove('hidden');
+        setActiveStepByPageId(toPageId);
+        
+        // If navigating to page 3, populate the summary
+        if (toPageId === 'page3_transaction') {
+            populateSummary();
+        }
+    }
+
+    // Progress indicator helpers
+    function setActiveStepByPageId(pageId) {
+        if (pageId === 'page1_idCheck') updateProgress(1);
+        else if (pageId === 'page2_employeeData') updateProgress(2);
+        else if (pageId === 'page3_transaction') updateProgress(3);
+    }
+    function updateProgress(step) {
+        const steps = [document.getElementById('step1'), document.getElementById('step2'), document.getElementById('step3')];
+        steps.forEach((el, idx) => {
+            if (!el) return;
+            if (idx === step - 1) el.classList.add('is-active'); else el.classList.remove('is-active');
+        });
+    }
+</script>
+</body>
+</html>
